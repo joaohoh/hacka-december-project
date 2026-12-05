@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoloGuard AI — Monitoramento Autônomo de Solo e Encostas (Salvador/BA)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --bg: #090f1c;
+      --panel: #111827;
+      --panel-2: #162033;
+      --border: #25334d;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --crit: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 22px;
+      background: linear-gradient(90deg, #0f172a 0%, #172554 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #22c55e);
+      display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #fff;
+    }
+    .brand h1 { font-size: 17.5px; font-weight: 700; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .auto-pill {
+      font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .auto-pill.rain {
+      background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45);
+    }
+    .auto-pill.paused {
+      background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3);
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: blink 1.2s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      cursor: pointer; border: 1px solid transparent; border-radius: 8px;
+      padding: 7px 12px; font-size: 12px; font-weight: 600; transition: 0.15s ease;
+    }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .btn-active { border-color: var(--accent); background: rgba(2, 132, 199, 0.28); color: #fff; }
+
+    .container { max-width: 1480px; margin: 0 auto; padding: 16px 20px 30px; }
+
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 15px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 3px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .main-grid {
+      display: grid; grid-template-columns: 1.15fr 1.1fr; gap: 16px; margin-bottom: 16px;
+    }
+    @media (max-width: 1100px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 15px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border); padding-bottom: 9px;
+    }
+    .card-head h2 { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+    .tag {
+      font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .region-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .region-chip {
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+      padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    }
+    .region-chip.active, .region-chip:hover {
+      color: #fff; border-color: var(--accent); background: rgba(2, 132, 199, 0.25);
+    }
+
+    .map-wrap {
+      position: relative; background: #0a1428; border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden; height: 345px;
+    }
+    #salvadorMap { width: 100%; height: 100%; z-index: 1; background: #0a1428; }
+    #salvadorMap .leaflet-tile-pane {
+      filter: invert(92%) hue-rotate(180deg) brightness(94%) contrast(92%) saturate(85%);
+    }
+    #fallbackSvgMap { width: 100%; height: 100%; display: none; }
+    .slope-label-tooltip {
+      background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; color: #f8fafc;
+      font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px; box-shadow: none;
+    }
+
+    .slope-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+    .slope-pill {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 9px 11px; cursor: pointer; transition: 0.15s;
+    }
+    .slope-pill.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .slope-pill-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; gap: 6px; }
+    .slope-pill-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .badge { padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .badge-ESTÁVEL { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .badge-INSTABILIDADE { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .badge-RUPTURA { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+
+    /* Soil Mechanics Panel */
+    .soil-header-box {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .fs-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .fs-val { font-size: 30px; font-weight: 900; }
+
+    .metrics-6 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    @media (max-width: 650px) { .metrics-6 { grid-template-columns: repeat(2, 1fr); } }
+    .metric-tile {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px;
+    }
+    .metric-tile .m-lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+    .metric-tile .m-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+    .metric-tile .m-sub { font-size: 10.5px; color: var(--muted); }
+
+    .impact-box {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+      border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .impact-box.warn { border-left-color: var(--warn); }
+    .impact-box.crit { border-left-color: var(--crit); }
+
+    .chart-box {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .chart-legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); margin-bottom: 6px; flex-wrap: wrap; }
+    .chart-svg { width: 100%; height: 135px; display: block; }
+
+    /* Bottom 2-column feeds */
+    .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 980px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+    .list-scroll { display: flex; flex-direction: column; gap: 8px; max-height: 270px; overflow-y: auto; padding-right: 3px; }
+    .item-box {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px; font-size: 12px;
+    }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-weight: 700; }
+    .item-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      display: none; place-items: center; z-index: 1000; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    input[type="text"], input[type="number"] {
+      width: 100%; background: #0b1220; border: 1px solid var(--border);
+      color: var(--text); border-radius: 7px; padding: 7px 9px; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">SG</div>
+      <div>
+        <h1>
+          SoloGuard AI — Movimentação do Solo &amp; Estabilidade de Encostas (Salvador/BA)
+          <span class="auto-pill" id="autoStatusBadge"><span class="live-dot"></span> AUTÔNOMO (3s)</span>
+        </h1>
+        <p>Leitura contínua de sensores na borda → Detecção de alterações no solo → Cálculo de Fator de Segurança (FS) e impacto no talude</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-ghost" id="btnModeNormal" onclick="setMonitorMode('CONTINUO_NORMAL')">● Contínuo Normal</button>
+      <button class="btn-danger" id="btnModeRain" onclick="setMonitorMode('CHUVA_INTENSA')">🌧️ Simular Chuva Automática na Região</button>
+      <button class="btn-ghost" id="btnModePause" onclick="setMonitorMode('PAUSADO')">⏸ Pausar</button>
+      <button class="btn-ghost" onclick="openSlopeModal()">+ Nova Encosta</button>
+      <button class="btn-ghost" onclick="resetDemo()">↺ Resetar</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- KPIs Geotécnicos -->
+    <section class="kpis" id="kpiStrip"></section>
+
+    <!-- Mapa Salvador + Análise Geotécnica em Tempo Real -->
+    <section class="main-grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>🗺️ Mapa Geotécnico de Salvador-BA</h2>
+          <span class="tag" id="mapModeTag">Salvador-BA • Telemetria Contínua</span>
+        </div>
+
+        <div class="region-bar" id="regionBar"></div>
+
+        <div class="map-wrap">
+          <div id="salvadorMap"></div>
+          <svg id="fallbackSvgMap" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <rect width="100" height="100" fill="#071324" />
+            <path d="M 22 5 L 95 5 L 95 68 Q 75 74 52 84 Q 33 93 21 86 Q 17 75 23 64 Q 15 48 22 30 Z"
+                  fill="#17253d" stroke="#38bdf8" stroke-width="0.45" stroke-opacity="0.45" />
+            <g id="svgSlopes"></g>
+          </svg>
+        </div>
+
+        <div class="slope-list" id="slopeList"></div>
+      </div>
+
+      <!-- Painel Focado em Movimentação do Solo, Alterações e Impacto -->
+      <div class="card">
+        <div class="card-head">
+          <h2>🪨 Diagnóstico do Solo &amp; Impacto na Encosta</h2>
+          <span class="tag" id="selectedSlopeCode">ENC-01</span>
+        </div>
+
+        <div class="soil-header-box" id="soilHeaderBox"></div>
+
+        <div class="metrics-6" id="soilMetricsGrid"></div>
+
+        <div id="impactContainer"></div>
+
+        <div class="chart-box">
+          <div class="chart-legend">
+            <strong style="color:#f8fafc;">Evolução Contínua (Últimas Leituras):</strong>
+            <span style="color:#38bdf8;">● Deslocamento (mm)</span>
+            <span style="color:#f59e0b;">● Poropressão (kPa)</span>
+            <span style="color:#4ade80;">● Fator de Segurança (FS)</span>
+            <span style="color:#ef4444;">--- Limite Crítico FS=1.18</span>
+          </div>
+          <svg class="chart-svg" id="telemetryChart" viewBox="0 0 420 135" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fluxos Autônomos: Alterações no Solo & Ações de Engenharia -->
+    <section class="bottom-grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>📉 Alterações Detectadas no Solo (Automático)</h2>
+          <span class="tag">ETL + IA Contínua</span>
+        </div>
+        <div class="list-scroll" id="eventsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>⚙️ Ações Autônomas de Contenção &amp; Engenharia</h2>
+          <span class="tag">Zero Intervenção Manual</span>
+        </div>
+        <div class="list-scroll" id="actionsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Nova Encosta -->
+  <div class="modal-backdrop" id="slopeModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:15px;">Cadastrar Nova Estação Geotécnica (Salvador-BA)</strong>
+        <button class="btn-ghost" style="padding:3px 8px;" onclick="closeSlopeModal()">✕</button>
+      </div>
+      <input type="text" id="mSlopeName" placeholder="Nome da encosta (ex.: Talude Pituaçu)" />
+      <input type="text" id="mSlopeRegion" placeholder="Região de Salvador (ex.: Orla / Pituaçu)" />
+      <input type="text" id="mSoilType" placeholder="Tipo de solo" value="Solo residual argilo-arenoso" />
+      <div class="form-row">
+        <input type="number" id="mSlopeAngle" placeholder="Inclinação (°)" value="38" />
+        <input type="number" id="mSlopeHeight" placeholder="Altura talude (m)" value="24" />
+      </div>
+      <div class="form-row">
+        <input type="number" id="mLat" step="0.0001" placeholder="Latitude" value="-12.9410" />
+        <input type="number" id="mLng" step="0.0001" placeholder="Longitude" value="-38.4520" />
+      </div>
+      <button class="btn-primary" onclick="createSlope()">Ativar Estação Autônoma</button>
+    </div>
+  </div>
+
+  <script>
+    let state = null;
+    let selectedSlopeId = 1;
+    let leafletMap = null;
+    let mapLayerGroup = null;
+    const SALVADOR_CENTER = [-12.936, -38.458];
+
+    function initMapEngine() {
+      if (typeof L !== 'undefined') {
+        try {
+          leafletMap = L.map('salvadorMap', { zoomControl: true }).setView(SALVADOR_CENTER, 12);
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap',
+            maxZoom: 18
+          }).addTo(leafletMap);
+          mapLayerGroup = L.layerGroup().addTo(leafletMap);
+          return;
+        } catch (e) {
+          console.warn('Fallback SVG:', e);
+        }
+      }
+      document.getElementById('salvadorMap').style.display = 'none';
+      document.getElementById('fallbackSvgMap').style.display = 'block';
+    }
+
+    function riskColor(level) {
+      if (level === 'RUPTURA IMINENTE') return '#ef4444';
+      if (level === 'INSTABILIDADE MODERADA') return '#f59e0b';
+      return '#22c55e';
+    }
+
+    function badgeClass(level) {
+      if (level === 'RUPTURA IMINENTE') return 'badge-RUPTURA';
+      if (level === 'INSTABILIDADE MODERADA') return 'badge-INSTABILIDADE';
+      return 'badge-ESTÁVEL';
+    }
+
+    async function fetchDashboard() {
+      const res = await fetch(`/api/dashboard?slope_id=${selectedSlopeId}`);
+      state = await res.json();
+      selectedSlopeId = state.selected_slope_id;
+      render();
+    }
+
+    function focusSalvadorOverview() {
+      if (leafletMap) leafletMap.flyTo(SALVADOR_CENTER, 12, { duration: 0.65 });
+      renderRegionChips(null);
+    }
+
+    async function selectSlope(id, panMap = true) {
+      selectedSlopeId = id;
+      if (panMap && leafletMap && state) {
+        const s = state.slopes.find(x => x.id === id);
+        if (s) leafletMap.flyTo([s.lat, s.lng], 13, { duration: 0.6 });
+      }
+      // If heavy rain mode is active, automatically redirect rain simulation to newly selected region
+      if (state && state.monitor.mode === 'CHUVA_INTENSA') {
+        await fetch('/api/monitor/mode', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'CHUVA_INTENSA', target_slope_id: id })
+        });
+      }
+      await fetchDashboard();
+    }
+
+    async function setMonitorMode(mode) {
+      await fetch('/api/monitor/mode', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode, target_slope_id: selectedSlopeId })
+      });
+      await fetchDashboard();
+    }
+
+    function renderMonitorStatus() {
+      const mode = state.monitor.mode;
+      const badge = document.getElementById('autoStatusBadge');
+      document.getElementById('btnModeNormal').classList.toggle('btn-active', mode === 'CONTINUO_NORMAL');
+      document.getElementById('btnModeRain').classList.toggle('btn-active', mode === 'CHUVA_INTENSA');
+      document.getElementById('btnModePause').classList.toggle('btn-active', mode === 'PAUSADO');
+
+      if (mode === 'CHUVA_INTENSA') {
+        badge.className = 'auto-pill rain';
+        badge.innerHTML = '<span class="live-dot"></span> CHUVA INTENSA AUTÔNOMA';
+      } else if (mode === 'PAUSADO') {
+        badge.className = 'auto-pill paused';
+        badge.innerHTML = 'PAUSADO';
+      } else {
+        badge.className = 'auto-pill';
+        badge.innerHTML = '<span class="live-dot"></span> AUTÔNOMO (3s)';
+      }
+    }
+
+    function renderRegionChips(activeId) {
+      const bar = document.getElementById('regionBar');
+      bar.innerHTML = `<button class="region-chip ${activeId === null ? 'active' : ''}" onclick="focusSalvadorOverview()">Toda Salvador</button>` +
+        state.slopes.map(s => `
+          <button class="region-chip ${activeId === s.id ? 'active' : ''}" onclick="selectSlope(${s.id}, true)">
+            ${s.region} (FS ${s.safety_factor.toFixed(2)})
+          </button>
+        `).join('');
+    }
+
+    function render() {
+      if (!state) return;
+      renderMonitorStatus();
+
+      const k = state.kpis;
+      document.getElementById('kpiStrip').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Ruptura Iminente (Salvador)</div>
+          <div class="kpi-val" style="color:${k.critical_slopes > 0 ? 'var(--crit)' : 'var(--ok)'}">${k.critical_slopes} / ${k.total_slopes}</div>
+          <div class="kpi-sub">Encostas monitoradas autonomamente</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Menor Fator de Segurança</div>
+          <div class="kpi-val" style="color:${k.min_safety_factor < 1.18 ? 'var(--crit)' : (k.min_safety_factor < 1.5 ? 'var(--warn)' : 'var(--ok)')}">FS ${k.min_safety_factor.toFixed(2)}</div>
+          <div class="kpi-sub">Limite crítico de ruptura: FS &lt; 1.18</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Maior Taxa de Movimentação</div>
+          <div class="kpi-val" style="color:${k.max_velocity_mmh >= 4.5 ? 'var(--crit)' : 'var(--accent)'}">${k.max_velocity_mmh.toFixed(2)} mm/h</div>
+          <div class="kpi-sub">Velocidade de rastejo / cisalhamento</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Maior Deslocamento do Solo</div>
+          <div class="kpi-val">${k.max_displacement_mm.toFixed(2)} mm</div>
+          <div class="kpi-sub">Deformação acumulada no maciço</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Filtro de Borda IoT</div>
+          <div class="kpi-val" style="color:var(--accent)">${k.edge_savings_pct}%</div>
+          <div class="kpi-sub">${k.edge_sent_packets} pacotes de ${k.edge_raw_samples} leituras</div>
+        </div>
+      `;
+
+      const selected = state.slopes.find(s => s.id === selectedSlopeId) || state.slopes[0];
+      renderRegionChips(selected ? selected.id : null);
+      renderMap(selected);
+      renderSlopeList(selected);
+      renderSoilPanel(selected);
+      renderChart();
+      renderEvents();
+      renderActions();
+    }
+
+    function renderMap(selected) {
+      if (leafletMap && mapLayerGroup) {
+        mapLayerGroup.clearLayers();
+        state.slopes.forEach(s => {
+          const col = riskColor(s.risk_level);
+          const isSel = selected && s.id === selected.id;
+          if (s.risk_level === 'RUPTURA IMINENTE') {
+            L.circle([s.lat, s.lng], { radius: 700, color: col, fillColor: col, fillOpacity: 0.22, weight: 1.2 }).addTo(mapLayerGroup);
+          }
+          const m = L.circleMarker([s.lat, s.lng], {
+            radius: isSel ? 10 : 8,
+            color: isSel ? '#ffffff' : '#0b1120',
+            weight: isSel ? 2.5 : 1.5,
+            fillColor: col,
+            fillOpacity: 0.95
+          }).addTo(mapLayerGroup);
+          m.bindTooltip(`${s.code} • FS ${s.safety_factor.toFixed(2)} (${s.velocity_mmh.toFixed(1)} mm/h)`, {
+            permanent: true, direction: 'top', offset: [0, -8], className: 'slope-label-tooltip'
+          });
+          m.on('click', () => selectSlope(s.id, false));
+        });
+        return;
+      }
+
+      const g = document.getElementById('svgSlopes');
+      g.innerHTML = state.slopes.map(s => {
+        const col = riskColor(s.risk_level);
+        const x = Math.max(12, Math.min(88, ((s.lng + 38.52) / 0.13) * 76 + 12));
+        const y = Math.max(12, Math.min(88, ((s.lat + 12.88) / -0.11) * 76 + 12));
+        return `
+          <g transform="translate(${x}, ${y})" style="cursor:pointer" onclick="selectSlope(${s.id}, false)">
+            <circle r="3" fill="${col}" stroke="#fff" stroke-width="0.5"/>
+            <text x="0" y="-4" text-anchor="middle" font-size="2.5" fill="#fff">${s.code} FS ${s.safety_factor.toFixed(2)}</text>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function renderSlopeList(selected) {
+      document.getElementById('slopeList').innerHTML = state.slopes.map(s => `
+        <div class="slope-pill ${selected && s.id === selected.id ? 'active' : ''}" onclick="selectSlope(${s.id}, true)">
+          <div class="slope-pill-top">
+            <span>${s.code} • ${s.region}</span>
+            <span class="badge ${badgeClass(s.risk_level)}">FS ${s.safety_factor.toFixed(2)}</span>
+          </div>
+          <div class="slope-pill-sub">${s.name} • ${s.velocity_mmh.toFixed(2)} mm/h • ${s.moisture_pct.toFixed(0)}% umid.</div>
+        </div>
+      `).join('');
+    }
+
+    function renderSoilPanel(s) {
+      if (!s) return;
+      document.getElementById('selectedSlopeCode').textContent = `${s.code} • ${s.region}`;
+      const col = riskColor(s.risk_level);
+
+      document.getElementById('soilHeaderBox').innerHTML = `
+        <div class="fs-row">
+          <div>
+            <div style="font-size:13.5px; font-weight:700;">${s.name}</div>
+            <div style="font-size:11.5px; color:var(--muted);">Solo: <b>${s.soil_type}</b> | Talude: <b>${s.slope_angle_deg}°</b> • Alt: <b>${s.slope_height_m}m</b></div>
+          </div>
+          <div style="text-align:right;">
+            <div class="fs-val" style="color:${col}">FS ${s.safety_factor.toFixed(2)}</div>
+            <span class="badge ${badgeClass(s.risk_level)}">${s.risk_level} (${s.risk_score}%)</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('soilMetricsGrid').innerHTML = `
+        <div class="metric-tile">
+          <div class="m-lbl">Movimentação Acum.</div>
+          <div class="m-val" style="color:var(--accent)">${s.displacement_mm.toFixed(2)} mm</div>
+          <div class="m-sub">Extensômetro / Borda</div>
+        </div>
+        <div class="metric-tile">
+          <div class="m-lbl">Velocidade do Solo</div>
+          <div class="m-val" style="color:${s.velocity_mmh >= 4.5 ? 'var(--crit)' : (s.velocity_mmh >= 1.2 ? 'var(--warn)' : 'var(--ok)')}">${s.velocity_mmh.toFixed(2)} mm/h</div>
+          <div class="m-sub">Taxa de rastejo</div>
+        </div>
+        <div class="metric-tile">
+          <div class="m-lbl">Poropressão</div>
+          <div class="m-val" style="color:${s.pore_pressure_kpa >= 32 ? 'var(--crit)' : 'var(--warn)'}">${s.pore_pressure_kpa.toFixed(1)} kPa</div>
+          <div class="m-sub">Pressão nos poros</div>
+        </div>
+        <div class="metric-tile">
+          <div class="m-lbl">Umidade do Solo</div>
+          <div class="m-val">${s.moisture_pct.toFixed(1)}%</div>
+          <div class="m-sub">Chuva 24h: ${s.rain_24h_mm.toFixed(0)} mm</div>
+        </div>
+        <div class="metric-tile">
+          <div class="m-lbl">Basculamento (IMU)</div>
+          <div class="m-val">${s.tilt_deg.toFixed(2)}°</div>
+          <div class="m-sub">Inclinômetro biaxial</div>
+        </div>
+        <div class="metric-tile">
+          <div class="m-lbl">Microtremor</div>
+          <div class="m-val">${s.vibration_mms.toFixed(2)} mm/s</div>
+          <div class="m-sub">Acomodação granular</div>
+        </div>
+      `;
+
+      const impactClass = s.risk_level === 'RUPTURA IMINENTE' ? 'crit' : (s.risk_level === 'INSTABILIDADE MODERADA' ? 'warn' : '');
+      document.getElementById('impactContainer').innerHTML = `
+        <div class="impact-box ${impactClass}">
+          <div><b>Alterações recentes no solo:</b> ${s.soil_changes_summary}</div>
+          <div><b>Como isso afeta a encosta:</b> ${s.slope_impact_analysis}</div>
+        </div>
+      `;
+    }
+
+    function renderChart() {
+      const svg = document.getElementById('telemetryChart');
+      const pts = state.telemetry || [];
+      if (pts.length < 2) {
+        svg.innerHTML = '<text x="210" y="70" text-anchor="middle" fill="#94a3b8" font-size="12">Coletando telemetria...</text>';
+        return;
+      }
+      const W = 420, H = 135, pad = 12;
+      const maxDisp = Math.max(10, ...pts.map(p => p.displacement_mm));
+      const maxPore = Math.max(40, ...pts.map(p => p.pore_pressure_kpa));
+
+      const toX = i => pad + (i / (pts.length - 1)) * (W - 2 * pad);
+      const dispLine = pts.map((p, i) => `${toX(i).toFixed(1)},${(H - pad - (p.displacement_mm / maxDisp) * (H - 2 * pad)).toFixed(1)}`).join(' ');
+      const poreLine = pts.map((p, i) => `${toX(i).toFixed(1)},${(H - pad - (p.pore_pressure_kpa / maxPore) * (H - 2 * pad)).toFixed(1)}`).join(' ');
+      const fsLine = pts.map((p, i) => `${toX(i).toFixed(1)},${(H - pad - ((p.safety_factor - 0.6) / 1.6) * (H - 2 * pad)).toFixed(1)}`).join(' ');
+      const critY = (H - pad - ((1.18 - 0.6) / 1.6) * (H - 2 * pad)).toFixed(1);
+
+      svg.innerHTML = `
+        <line x1="${pad}" y1="${critY}" x2="${W - pad}" y2="${critY}" stroke="#ef4444" stroke-width="1" stroke-dasharray="4,3" opacity="0.7" />
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2" points="${dispLine}" />
+        <polyline fill="none" stroke="#f59e0b" stroke-width="2" points="${poreLine}" />
+        <polyline fill="none" stroke="#4ade80" stroke-width="2.2" points="${fsLine}" />
+      `;
+    }
+
+    function renderEvents() {
+      document.getElementById('eventsList').innerHTML = state.soil_events.map(e => `
+        <div class="item-box">
+          <div class="item-top">
+            <span>${e.slope_code} • ${e.change_type}</span>
+            <span class="badge ${e.severity === 'CRÍTICO' ? 'badge-RUPTURA' : (e.severity === 'ATENÇÃO' ? 'badge-INSTABILIDADE' : 'badge-ESTÁVEL')}">${e.severity}</span>
+          </div>
+          <div style="margin-top:4px; color:#cbd5e1;"><b>Delta no solo:</b> ${e.soil_delta}</div>
+          <div class="item-meta"><b>Efeito na encosta:</b> ${e.slope_effect} • ${e.created_at}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderActions() {
+      document.getElementById('actionsList').innerHTML = state.auto_actions.map(a => `
+        <div class="item-box">
+          <div class="item-top">
+            <span>${a.slope_code} • ${a.action_type}</span>
+            <span class="badge badge-INSTABILIDADE">${a.status}</span>
+          </div>
+          <div style="margin-top:4px; color:#cbd5e1;"><b>Gatilho:</b> ${a.trigger_reason}</div>
+          <div class="item-meta"><b>Medida geotécnica:</b> ${a.engineering_measure} • ${a.created_at}</div>
+        </div>
+      `).join('');
+    }
+
+    function openSlopeModal() { document.getElementById('slopeModal').classList.add('open'); }
+    function closeSlopeModal() { document.getElementById('slopeModal').classList.remove('open'); }
+
+    async function createSlope() {
+      const name = document.getElementById('mSlopeName').value.trim();
+      const region = document.getElementById('mSlopeRegion').value.trim();
+      if (!name || !region) return;
+      const res = await fetch('/api/slopes', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          region,
+          soil_type: document.getElementById('mSoilType').value.trim() || 'Solo residual argilo-arenoso',
+          slope_angle_deg: parseFloat(document.getElementById('mSlopeAngle').value || '38'),
+          slope_height_m: parseFloat(document.getElementById('mSlopeHeight').value || '24'),
+          lat: parseFloat(document.getElementById('mLat').value || '-12.9410'),
+          lng: parseFloat(document.getElementById('mLng').value || '-38.4520')
+        })
+      });
+      const out = await res.json();
+      closeSlopeModal();
+      if (out.id) selectedSlopeId = out.id;
+      await fetchDashboard();
+    }
+
+    async function resetDemo() {
+      await fetch('/api/demo/reset', { method: 'POST' });
+      selectedSlopeId = 1;
+      await fetchDashboard();
+    }
+
+    initMapEngine();
+    fetchDashboard();
+    setInterval(fetchDashboard, 2500);
+  </script>
+</body>
+</html>
