@@ -40,7 +40,13 @@ Arquivos originais: [adaime.md](propostas/adaime.md), [daniel-sologuard.md](prop
 
 ### O problema que o mensageiro resolve
 
-Salvador tem cerca de 1,2 milhão de pessoas em área de risco (Cemaden), e a Codesal fez 4.933 vistorias na Operação Chuva 2026. A cidade já mede muita coisa, mas a informação **não flui sozinha**:
+Salvador tem cerca de 1,2 milhão de pessoas em área de risco (Cemaden), e a Codesal fez 4.933 vistorias na Operação Chuva 2026. A cidade já mede muita coisa:
+- pluviômetros automáticos;
+- **15 estações geotécnicas (PCDs-Geo)** do Cemaden com a Codesal, que medem chuva e umidade do solo em pontos selecionados ([Cemaden, 2021](https://www.gov.br/cemaden/pt-br/assuntos/noticias-cemaden/cemaden-instala-plataformas-geotecnicas-em-salvador-para-ampliar-o-monitoramento-e-a-prevencao-de-deslizamentos-em-areas-urbanas));
+- estágios de atenção a partir de **80 mm** e de alerta a partir de **150 mm em 72 h**;
+- áreas enquadradas na classe legal **R1 a R4**.
+
+Não vendemos nada disso como novidade. A lacuna está entre esses pontos: a informação de **cada encosta** **não flui sozinha**.
 - O acompanhamento entre uma vistoria e outra é manual: o fiscal volta ao local, mede a trinca com régua, anota, e o dado vira relatório depois.
 - O que o morador vê (trinca abrindo, água minando) só chega por telefone ao 199.
 - Estações, vistorias e chamados ficam em fontes separadas. Ninguém recebe um aviso único de que **aquela encosta mudou**.
@@ -50,9 +56,9 @@ Salvador tem cerca de 1,2 milhão de pessoas em área de risco (Cemaden), e a Co
 
 | Etapa | O que faz | Detalhes |
 |---|---|---|
-| **1. Coletar** | Junta as medições do solo de três fontes, sem digitação manual. | (a) **Sensores táticos**: lote rotativo de 100 a 200 nós ESP32 + LoRa (fissurômetro de fio, tiltímetro MEMS, umidade opcional), instalados nas encostas que a Codesal indicar, numa trinca existente, com caixa laranja discreta, sem câmera e sem painel solar, transmitindo pelas torres de sirene. (b) **Estações que já existem**: pluviômetros e estações de umidade da Codesal e do Cemaden. (c) **Registro de campo**: fiscal (app offline, 3 botões) e morador (botão "reportar"). |
-| **2. Tratar** | Limpa e organiza. | Filtro na borda (só transmite quando muda). No back-end: remove ruído, corrige deriva, associa cada leitura ao ponto e à encosta, guarda o histórico e calcula a variação em relação à referência (mm, graus, %, mm/h). |
-| **3. Classificar o estado** | Compara com os limites definidos pela Codesal. | Cada ponto fica em **normal, atenção ou crítico**, conforme limites configuráveis por tipo de métrica (ex.: abertura de trinca em mm/h). O software não inventa limiar: ele aplica o da Codesal. |
+| **1. Coletar** | Junta as medições do solo de três fontes, sem digitação manual. | (a) **Sensores táticos**: lote rotativo de 100 a 200 nós ESP32 + LoRa (fissurômetro de fio, tiltímetro MEMS, umidade opcional), instalados nas encostas que a Codesal indicar, numa trinca existente, com caixa laranja discreta, sem câmera e sem painel solar (bateria interna de longa duração). Os nós transmitem para **gateways LoRa em prédios municipais** (escolas, postos, sedes administrativas) e nas torres de sirene da Codesal, sempre com rádio homologado pela Anatel. (b) **Estações que já existem**: pluviômetros e as 15 PCDs-Geo da Codesal e do Cemaden, integradas, sem duplicar. (c) **Registro de campo**: fiscal (app offline, 3 botões) e morador (botão "reportar"). |
+| **2. Tratar** | Limpa e organiza. | Filtro na borda (só transmite quando muda). **Compensação térmica** no sensor de trinca e no tiltímetro: o sensor mede a temperatura junto com a leitura e desconta a dilatação causada pelo calor do dia, para que o sol não pareça uma trinca abrindo. No back-end: remove ruído, corrige deriva, associa cada leitura ao ponto e à encosta, guarda o histórico e calcula a variação em relação à referência (mm, graus, %, mm/h). |
+| **3. Classificar o estado** | Compara com os limites definidos pela Codesal. | Cada ponto fica em **normal, atenção ou crítico**, conforme limites configuráveis por tipo de métrica (ex.: abertura de trinca em mm/h). O software não inventa limiar: ele aplica o da Codesal. Esse estado é **do ponto medido**. Ele não substitui a classe legal R1–R4 da área nem os estágios oficiais da Codesal (atenção a partir de 80 mm e alerta a partir de 150 mm em 72 h), que aparecem ao lado no painel. |
 | **4. Avisar a mudança** | Notifica **toda mudança de estado**, nos dois sentidos. | **Piorou** (ex.: normal → atenção): aviso no painel do CCO e da Codesal. **Crítico**: pré-alerta ao plantão 24 h, e um operador confirma em 1 clique antes de qualquer alerta público (Lei 12.608/2012). Depois da confirmação, a mesma tela aciona Guarda Civil, Transalvador, Samu e o SMS 40199. **Melhorou** (ex.: crítico → atenção → normal): aviso de "situação estabilizada", com o histórico que comprova, para encerrar ocorrência e liberar equipe. |
 
 Cada aviso responde a quatro perguntas: **onde** (ponto e encosta), **quando**, **o que mudou** (métrica e variação) e **para qual estado**.
@@ -92,7 +98,7 @@ O **Curralinho** (escolha do quadro) entra como segunda área da demo. A informa
 
 ## 3. O pitch, bloco a bloco
 
-**Identificação.** Nome, integrantes com nome completo, cursos, UNIFACS, equipe 17.
+**Identificação.** Nome do projeto, **nome completo de todos os integrantes, curso de cada um e instituição** (UNIFACS), equipe 17. Este bloco é obrigatório no regulamento.
 
 **Eixo e problema.**
 - Eixos: resiliência climática + dados e cidade inteligente.
@@ -118,7 +124,7 @@ O **Curralinho** (escolha do quadro) entra como segunda área da demo. A informa
 |---|---|
 | Plataforma, app do fiscal e integração ao CCO (6 meses) | 100.000 a 200.000 |
 | 30 nós táticos, R$ 300 a 900 cada | 9.000 a 27.000 |
-| 2 gateways LoRa nas torres de sirene | 16.000 a 30.000 |
+| 2 gateways LoRa em prédios municipais ou torres de sirene | 16.000 a 30.000 |
 | Instalação e treinamento de fiscais e Nupdec | 20.000 a 40.000 |
 | **Total** | **cerca de 145.000 a 297.000** |
 
@@ -132,7 +138,7 @@ Para comparar: uma única contenção em Castelo Branco custou quase R$ 900 mil.
 
 **Impactos e escala.**
 
-| Métrica | Meta do piloto |
+| Métrica | Meta do piloto (estimativa da equipe, a validar no piloto) |
 |---|---|
 | Tempo entre a mudança no solo e a informação na tela da Codesal | De dias (próxima vistoria) para minutos |
 | Medições de trinca feitas manualmente nos pontos do piloto | 80% a menos |
@@ -148,10 +154,12 @@ Escala: novos pontos entram só com cadastro (o formato da leitura já traz o id
 
 ## 4. MVP para as próximas horas
 
+**Status (02h40):** pronto em [prototipo/index.html](../prototipo/index.html). Veja o roteiro da demo em [plano-implementacao.md](plano-implementacao.md). Sem maquete nem sensores reais, por decisão da equipe.
+
 Pitches às 5h. O núcleo do mensageiro cabe em umas 2 horas.
 
 **Obrigatório**
-1. **Recebimento automático**: um simulador de sensor (ou um ESP32 real) envia leituras com identificador do sensor, horário e valor. O back-end recebe, grava e associa ao ponto.
+1. **Recebimento automático**: um simulador de sensor (dados 100% sintéticos) envia leituras com identificador do sensor, horário e valor. O back-end recebe, grava e associa ao ponto.
 2. **Estado por ponto**: normal, atenção ou crítico, conforme limites configuráveis.
 3. **Painel do CCO**: mapa com os pontos (São Tomé de Paripe e Curralinho), última leitura, gráfico histórico e **linha do tempo de mudanças**.
 4. **Aviso de piora e de melhora**: "Ponto A, São Tomé de Paripe, 10h02: trinca +0,8 mm/h, normal → atenção" e, depois, "10h10: atenção → normal, situação estabilizada".
@@ -161,7 +169,6 @@ Pitches às 5h. O núcleo do mensageiro cabe em umas 2 horas.
 **Desejável**
 - Mensagem real no Telegram para o celular do jurado.
 - Tela pública do morador.
-- Maquete com ESP32 + MPU-6050 no lugar do simulador.
 
 **Roteiro da demo (1 minuto)**
 1. Painel com os pontos em normal.
@@ -170,13 +177,13 @@ Pitches às 5h. O núcleo do mensageiro cabe em umas 2 horas.
 4. Equipe "troca a lona", as leituras estabilizam e chega o **aviso de melhora**: crítico → atenção → normal.
 5. Fechamento: "Hoje esse acompanhamento é feito à mão. Com o Encosta Viva, a prefeitura fica sabendo na hora quando piora e quando melhora."
 
-**Stack.** Reaproveitem o código do SoloGuard (Python + Leaflet) se ele existir em alguma máquina. Senão, usem Streamlit + streamlit-folium com SQLite. Valores e limites da demo são ilustrativos.
+**Stack.** Uma página HTML com JavaScript puro e Leaflet opcional, partindo do visual do painel SoloGuard (branch `front`). O Fator de Segurança e o Random Forest daquele código ficaram de fora. Valores e limites da demo são ilustrativos.
 
 ---
 
 ## 5. Pendências
 
-1. Confirmar o nome (sugestão: Encosta Viva).
-2. Confirmar o piloto (sugestão: São Tomé de Paripe).
-3. Localizar o código do SoloGuard ou começar em Streamlit.
+1. **Nome:** Encosta Viva (decidido pelo João às 02h20).
+2. **Piloto:** São Tomé de Paripe, com Curralinho como segunda área (decidido).
+3. Nomes completos, cursos e instituições para o slide 1.
 4. Fontes no slide para os números de Salvador.

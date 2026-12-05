@@ -5,7 +5,7 @@
 <title>Encosta Viva — a ideia em 5 minutos</title>
 <style>
   @page { size: A4; margin: 18mm 18mm 16mm 18mm; }
-  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #1f2a2e; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 10.6pt; line-height: 1.4; color: #1f2a2e; }
   h1 { font-size: 24pt; margin: 0 0 2pt; color: #0f5132; }
   .sub { font-size: 12pt; color: #4a5a60; margin: 0 0 10pt; }
   .meta { font-size: 9pt; color: #6b7b80; border-bottom: 2px solid #3fae49; padding-bottom: 6pt; margin-bottom: 12pt; }
@@ -34,7 +34,7 @@ O Encosta Viva coleta essas medições automaticamente, trata os dados e avisa a
 
 <h2>O problema</h2>
 <p>Salvador é a capital com mais moradores em área de risco de deslizamento e enchente: cerca de 1,2 milhão de pessoas, segundo o Cemaden. Só na Operação Chuva 2026, a Defesa Civil (Codesal) fez 4.933 vistorias e registrou 289 deslizamentos.</p>
-<p>A cidade já mede muita coisa, com pluviômetros, estações de umidade do solo e vistorias técnicas. O problema é que <b>a informação não flui sozinha</b>:</p>
+<p>A cidade já mede muita coisa. Tem pluviômetros e 15 estações geotécnicas do Cemaden com a Codesal, que medem chuva e umidade do solo em pontos selecionados. Os estágios oficiais são de atenção a partir de 80 mm e de alerta a partir de 150 mm em 72 h, e as áreas são enquadradas na classe legal R1 a R4. O problema é que a informação de cada encosta <b>não flui sozinha</b>:</p>
 <ul>
   <li><b>O acompanhamento entre vistorias é manual.</b> O fiscal volta ao local, mede a trinca com régua e anota, e o dado vira relatório depois.</li>
   <li><b>Os sinais ficam espalhados.</b> Estações, vistorias e chamados ao 199 estão em fontes separadas. Ninguém recebe um aviso único dizendo que aquela encosta mudou.</li>
@@ -58,7 +58,7 @@ O Encosta Viva coleta essas medições automaticamente, trata os dados e avisa a
 
     <rect x="183" y="10" width="160" height="140" rx="10" fill="#fff7e0" stroke="#e0a800"/>
     <text x="263" y="34" text-anchor="middle" font-weight="bold" font-size="13">2. Tratar</text>
-    <text x="263" y="58" text-anchor="middle">Filtra ruído na borda</text>
+    <text x="263" y="58" text-anchor="middle">Filtra ruído e calor</text>
     <text x="263" y="80" text-anchor="middle">Associa ao ponto e</text>
     <text x="263" y="96" text-anchor="middle">guarda o histórico</text>
     <text x="263" y="118" text-anchor="middle">Calcula a variação</text>
@@ -89,15 +89,15 @@ O Encosta Viva coleta essas medições automaticamente, trata os dados e avisa a
 </div>
 <p class="cap">Figura 1. O fluxo do Encosta Viva: o software leva a informação do solo até quem decide, sem trabalho manual.</p>
 
-<p><b>1. Coletar.</b> O sistema junta três fontes sem ninguém digitar nada. A primeira é um lote de 100 a 200 sensores baratos (placa ESP32 com rádio LoRa), instalados nas encostas que a Codesal indicar. Cada sensor fica preso numa trinca já existente e mede se ela abre ou fecha, milímetro a milímetro. A caixa é discreta, sem câmera e sem painel solar, e envia os dados pelas torres de sirene que a Codesal já tem. Quando a encosta estabiliza, o sensor vai para outra. A segunda fonte são as estações de chuva e umidade que a Codesal e o Cemaden já operam. A terceira são os registros do fiscal, num app que funciona sem internet, e do morador, num botão de "reportar".</p>
-<p><b>2. Tratar.</b> O próprio sensor só transmite quando algo muda, o que reduz o volume de dados. No servidor, o sistema remove ruído, associa cada leitura ao ponto certo, guarda o histórico e calcula quanto mudou em relação à referência.</p>
-<p><b>3. Classificar.</b> Cada ponto fica em <b>normal</b>, <b>atenção</b> ou <b>crítico</b>, conforme limites que a <b>Codesal define</b>. O software não inventa critério de risco: ele aplica o dela.</p>
+<p><b>1. Coletar.</b> O sistema junta três fontes sem ninguém digitar nada. A primeira é um lote de 100 a 200 sensores baratos (placa ESP32 com rádio LoRa), instalados nas encostas que a Codesal indicar. Cada sensor fica preso numa trinca já existente e mede se ela abre ou fecha, milímetro a milímetro. A caixa é discreta, sem câmera e sem painel solar, e envia os dados para gateways em prédios municipais e nas torres de sirene da Codesal. Quando a encosta estabiliza, o sensor vai para outra. A segunda fonte são os pluviômetros e as estações geotécnicas que a Codesal e o Cemaden já operam, integrados sem duplicar. A terceira são os registros do fiscal, num app que funciona sem internet, e do morador, num botão de "reportar".</p>
+<p><b>2. Tratar.</b> O próprio sensor só transmite quando algo muda, o que reduz o volume de dados. O sensor também mede a temperatura e desconta a dilatação do calor do dia, para o sol não parecer uma trinca abrindo. No servidor, o sistema remove ruído, associa cada leitura ao ponto certo, guarda o histórico e calcula quanto mudou em relação à referência.</p>
+<p><b>3. Classificar.</b> Cada ponto fica em <b>normal</b>, <b>atenção</b> ou <b>crítico</b>, conforme limites que a <b>Codesal define</b>. O software não inventa critério de risco: ele aplica o dela. Esse estado é do ponto medido e aparece ao lado da classe R1–R4 e do estágio oficial, sem substituí-los.</p>
 <p><b>4. Avisar.</b> Toda mudança de estado gera aviso no painel do CCO e da Codesal. Se o estado vira crítico, aparece um <b>pré-alerta</b> no plantão 24 horas, e um operador confirma em um clique, como manda a lei de Defesa Civil. Só então a mesma tela aciona Guarda Civil, Transalvador, Samu e o SMS para os moradores. E quando a encosta <b>melhora</b>, por exemplo de crítico para atenção e depois para normal, o sistema avisa também, com o histórico que comprova. Isso permite encerrar a ocorrência, liberar a equipe e tranquilizar quem mora ali.</p>
 <p>São duas telas para o mesmo dado. A do CCO mostra o mapa, a linha do tempo de mudanças e os gráficos. A do morador mostra o estágio de alerta, a última vistoria, o aviso de "situação estabilizada", o abrigo mais próximo e o botão de reportar, mas <b>nunca uma nota da rua</b>.</p>
 
 <h2>Por que é viável</h2>
 <ul>
-  <li><b>Usa o que já existe:</b> estações da Codesal e do Cemaden, torres de sirene e a rede do novo CCO.</li>
+  <li><b>Usa o que já existe:</b> pluviômetros e estações geotécnicas da Codesal e do Cemaden, prédios municipais e torres de sirene para os gateways, e a rede do novo CCO.</li>
   <li><b>Hardware já testado no Brasil:</b> a Prefeitura de Niterói e a UFF desenvolveram sensores abertos de baixo custo para a Defesa Civil local.</li>
   <li><b>Referências no mundo:</b> em Blatten, na Suíça, o monitoramento contínuo permitiu retirar a população antes de a geleira soterrar o vilarejo, em maio de 2025. Na Índia, o Serviço Geológico Britânico monitora encostas com equipamento barato, solar e com telemetria celular.</li>
   <li><b>Quem implementa:</b> Semit (plataforma e CCO), Codesal (limites e fiscais), Nupdecs, UFBA e IFBA, startups do Hub de Tecnologia do Subúrbio. Modelo B2G: implantação mais assinatura por ponto monitorado.</li>
@@ -106,7 +106,7 @@ O Encosta Viva coleta essas medições automaticamente, trata os dados e avisa a
   <tr><th>Custo estimado do piloto (estimativa da equipe)</th><th>R$</th></tr>
   <tr><td>Plataforma, app do fiscal e integração ao CCO (6 meses)</td><td>100 mil a 200 mil</td></tr>
   <tr><td>30 sensores de trinca e inclinação</td><td>9 mil a 27 mil</td></tr>
-  <tr><td>2 gateways LoRa nas torres de sirene</td><td>16 mil a 30 mil</td></tr>
+  <tr><td>2 gateways LoRa em prédios municipais ou torres de sirene</td><td>16 mil a 30 mil</td></tr>
   <tr><td>Instalação e treinamento de fiscais e Nupdec</td><td>20 mil a 40 mil</td></tr>
   <tr><th>Total</th><th>cerca de 145 mil a 297 mil</th></tr>
 </table>
@@ -123,7 +123,7 @@ O Encosta Viva coleta essas medições automaticamente, trata os dados e avisa a
 
 <h2>Impacto e escala</h2>
 <table class="keep">
-  <tr><th>Como vamos medir</th><th>Meta do piloto</th></tr>
+  <tr><th>Como vamos medir</th><th>Meta do piloto (estimativa da equipe)</th></tr>
   <tr><td>Tempo entre a mudança no solo e a informação na tela da Codesal</td><td>de dias para minutos</td></tr>
   <tr><td>Medições manuais de trinca nos pontos do piloto</td><td>80% a menos</td></tr>
   <tr><td>Mudanças de estado (piora e melhora) notificadas</td><td>100%</td></tr>

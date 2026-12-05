@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Encosta Viva — CCO Salvador (demonstração)</title>
+<!-- Leaflet é opcional: se não carregar (sem internet), o painel usa o mapa esquemático offline. -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+  /* Paleta e layout adaptados do painel SoloGuard (Daniel, branch front) */
+  :root {
+    --bg: #090f1c; --panel: #111827; --panel-2: #162033; --border: #25334d;
+    --text: #e5e7eb; --muted: #94a3b8; --accent: #38bdf8;
+    --ok: #22c55e; --warn: #f59e0b; --crit: #ef4444; --info: #60a5fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.4; }
+  button { cursor: pointer; border: 1px solid transparent; border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; transition: .15s; font-family: inherit; }
+  .btn-primary { background: #0284c7; color: #fff; } .btn-primary:hover { background: #0369a1; }
+  .btn-danger { background: #dc2626; color: #fff; } .btn-danger:hover { background: #b91c1c; }
+  .btn-ok { background: #16a34a; color: #fff; } .btn-ok:hover { background: #15803d; }
+  .btn-ghost { background: var(--panel-2); color: var(--text); border-color: var(--border); } .btn-ghost:hover { border-color: var(--accent); }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 22px;
+    background: linear-gradient(90deg, #0f172a 0%, #14301f 100%); border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge { width: 42px; height: 42px; border-radius: 10px; background: linear-gradient(135deg, #16a34a, #0284c7); display: grid; place-items: center; font-weight: 800; color: #fff; }
+  .brand h1 { font-size: 18px; font-weight: 700; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .brand p { font-size: 12px; color: var(--muted); }
+  .pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; border: 1px solid; }
+  .pill.live { background: rgba(34,197,94,.15); color: #4ade80; border-color: rgba(34,197,94,.35); }
+  .pill.synthetic { background: rgba(148,163,184,.12); color: #cbd5e1; border-color: rgba(148,163,184,.3); }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .clock { font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 700; }
+  .tabs { display: flex; gap: 6px; }
+  .tab { background: var(--panel-2); color: var(--muted); border-color: var(--border); }
+  .tab.active { color: #fff; border-color: var(--accent); background: rgba(2,132,199,.28); }
+
+  .container { max-width: 1500px; margin: 0 auto; padding: 14px 20px 120px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; }
+  .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .kpi-val { font-size: 24px; font-weight: 800; margin-top: 2px; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 11px; min-width: 0; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .card-head h2 { font-size: 14.5px; font-weight: 700; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; background: rgba(56,189,248,.14); color: var(--accent); border: 1px solid rgba(56,189,248,.3); white-space: nowrap; }
+
+  #map, #schematic { height: 330px; border-radius: 10px; border: 1px solid var(--border); background: #0a1428; overflow: hidden; }
+  #schematic { display: none; }
+  .leaflet-container { background: #0a1428; font-family: inherit; }
+  .dark-tiles { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--text); }
+
+  .points { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+  .point { background: var(--panel-2); border: 1px solid var(--border); border-left: 5px solid var(--ok); border-radius: 9px; padding: 8px 10px; cursor: pointer; }
+  .point.sel { outline: 2px solid var(--accent); }
+  .point.atencao { border-left-color: var(--warn); } .point.critico { border-left-color: var(--crit); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 3px rgba(239,68,68,.35); } }
+  .point-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .point-name { font-weight: 700; font-size: 13px; }
+  .point-sub { font-size: 11.5px; color: var(--muted); }
+
+  .state { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .4px; }
+  .state.normal { background: rgba(34,197,94,.16); color: #4ade80; }
+  .state.atencao { background: rgba(245,158,11,.18); color: #fbbf24; }
+  .state.critico { background: rgba(239,68,68,.2); color: #fca5a5; }
+  .rclass { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; background: #24324d; color: #cbd5e1; }
+
+  .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .detail-head h3 { font-size: 17px; }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .metric { background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
+  .metric .l { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+  .metric .v { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .metric .s { font-size: 10.5px; color: var(--muted); }
+  .chart { background: #0b1324; border: 1px solid var(--border); border-radius: 9px; padding: 6px; }
+  .chart svg { width: 100%; height: 170px; display: block; }
+  .legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); padding: 2px 6px 0; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; }
+  .note { font-size: 11px; color: var(--muted); }
+
+  .timeline { display: flex; flex-direction: column; gap: 7px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+  .ev { display: grid; grid-template-columns: 26px 1fr; gap: 8px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } }
+  .ev .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+  .ev.piora .ic { background: rgba(239,68,68,.2); color: #f87171; }
+  .ev.melhora .ic { background: rgba(34,197,94,.2); color: #4ade80; }
+  .ev.info .ic { background: rgba(96,165,250,.2); color: #93c5fd; }
+  .ev.acao .ic { background: rgba(245,158,11,.2); color: #fbbf24; }
+  .ev .t { font-size: 12.5px; } .ev .m { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .empty { color: var(--muted); font-size: 12.5px; padding: 10px; text-align: center; }
+
+  /* Banner de melhora */
+  #banner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%) translateY(-140%); z-index: 1200; transition: transform .45s ease;
+    background: linear-gradient(90deg, #14532d, #166534); border: 1px solid #22c55e; color: #dcfce7; padding: 12px 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.45); font-weight: 600; max-width: 92vw; }
+  #banner.show { transform: translateX(-50%) translateY(0); }
+  #banner.warn { background: linear-gradient(90deg, #78350f, #92400e); border-color: #f59e0b; color: #fef3c7; }
+
+  /* Modal de pré-alerta */
+  .backdrop { position: fixed; inset: 0; background: rgba(2,6,23,.72); display: none; align-items: center; justify-content: center; z-index: 1500; }
+  .backdrop.show { display: flex; }
+  .modal { width: min(560px, 94vw); background: var(--panel); border: 2px solid var(--crit); border-radius: 14px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+  .modal h2 { color: #fca5a5; font-size: 20px; display: flex; gap: 10px; align-items: center; }
+  .modal p { margin-top: 8px; font-size: 13.5px; }
+  .modal .box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px; margin-top: 10px; font-size: 13px; }
+  .modal .actions { display: flex; gap: 10px; margin-top: 16px; justify-content: flex-end; flex-wrap: wrap; }
+  .modal .law { font-size: 11px; color: var(--muted); margin-top: 10px; }
+  .dispatch { list-style: none; margin-top: 12px; display: grid; gap: 6px; }
+  .dispatch li { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; display: flex; justify-content: space-between; opacity: .35; transition: opacity .3s; }
+  .dispatch li.done { opacity: 1; border-color: rgba(34,197,94,.5); }
+  .dispatch li.done span:last-child { color: #4ade80; font-weight: 700; }
+
+  /* Painel de controle da demonstração */
+  #control { position: fixed; bottom: 12px; right: 12px; z-index: 1300; background: rgba(17,24,39,.97); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; width: 330px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  #control.min .body { display: none; }
+  #control .h { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
+  #control .body { display: grid; gap: 7px; margin-top: 8px; }
+  #control .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  #control .row button { flex: 1; }
+  #control select { width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px; font-family: inherit; }
+  #control .k { font-size: 10.5px; color: var(--muted); }
+
+  /* Visão do morador */
+  #viewMorador { display: none; }
+  .public { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
+  .public .big { font-size: 26px; font-weight: 800; }
+  .public .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .public select { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-family: inherit; font-size: 14px; }
+  .stage { padding: 14px 16px; border-radius: 12px; border: 1px solid; }
+  .stage.normal { background: rgba(34,197,94,.1); border-color: rgba(34,197,94,.4); }
+  .stage.atencao { background: rgba(245,158,11,.1); border-color: rgba(245,158,11,.45); }
+  .stage.critico { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.5); }
+  .reports { display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">EV</div>
+    <div>
+      <h1>Encosta Viva <span class="pill live"><span class="live-dot"></span> RECEBENDO LEITURAS</span> <span class="pill synthetic">DADOS SINTÉTICOS · DEMONSTRAÇÃO</span></h1>
+      <p>Centro de Controle de Operações · Prefeitura de Salvador · Codesal / Semit</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="tabs">
+      <button class="tab active" id="tabCCO" onclick="setView('cco')">Painel do CCO</button>
+      <button class="tab" id="tabMorador" onclick="setView('morador')">Visão do morador</button>
+    </div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<div id="banner"></div>
+
+<!-- ======================= PAINEL DO CCO ======================= -->
+<div class="container" id="viewCCO">
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid">
+    <div class="card">
+      <div class="card-head"><h2>Mapa dos pontos monitorados</h2><span class="tag" id="mapTag">Salvador · piloto São Tomé de Paripe</span></div>
+      <div id="map"></div>
+      <div id="schematic"></div>
+      <div class="points" id="points"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Ponto selecionado</h2><span class="tag" id="selTag">—</span></div>
+      <div id="detail"></div>
+      <div class="chart">
+        <svg id="chart" viewBox="0 0 460 170" preserveAspectRatio="none"></svg>
+        <div class="legend">
+          <span><i style="background:#38bdf8"></i>Velocidade de abertura da trinca (mm/h)</span>
+          <span><i style="background:#f59e0b"></i>Limite de atenção</span>
+          <span><i style="background:#ef4444"></i>Limite crítico</span>
+        </div>
+      </div>
+      <p class="note">Limites configurados pela Codesal (valores ilustrativos). Leitura com compensação térmica: a dilatação causada pelo calor do dia é descontada antes da classificação.</p>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <div class="card-head"><h2>Linha do tempo de avisos</h2><span class="tag">piora ▲ · melhora ▼</span></div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Como o Encosta Viva funciona</h2><span class="tag">mensageiro</span></div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; font-size:12px;">
+        <div class="metric"><div class="l">1 · Coletar</div><div class="s" style="font-size:12px;color:var(--text)">Sensores de trinca (LoRa), estações da Codesal e Cemaden, registros de campo</div></div>
+        <div class="metric"><div class="l">2 · Tratar</div><div class="s" style="font-size:12px;color:var(--text)">Filtra ruído, compensa temperatura, guarda histórico</div></div>
+        <div class="metric"><div class="l">3 · Classificar</div><div class="s" style="font-size:12px;color:var(--text)">Normal, atenção ou crítico, pelos limites da Codesal</div></div>
+        <div class="metric"><div class="l">4 · Avisar</div><div class="s" style="font-size:12px;color:var(--text)">Toda mudança, de piora e de melhora; crítico exige confirmação humana</div></div>
+      </div>
+      <div class="metric">
+        <div class="l">Estágio oficial da Codesal (chuva acumulada em 72 h)</div>
+        <div id="stageBox" class="s" style="font-size:13px;color:var(--text);margin-top:4px"></div>
+      </div>
+      <p class="note">O estado de cada ponto é informação do sensor. Ele aparece ao lado da classe legal da área (R1 a R4) e do estágio oficial, sem substituí-los. O sistema não prevê ruptura nem dispara sirene sozinho.</p>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= VISÃO DO MORADOR ======================= -->
+<div class="container" id="viewMorador">
+  <div class="public">
+    <div class="card">
+      <div class="card-head"><h2>Encosta Viva · Informação para moradores</h2><span class="tag">pública</span></div>
+      <label class="note">Escolha seu bairro</label>
+      <select id="pubArea" onchange="renderPublic()"></select>
+      <div id="pubStage"></div>
+      <div class="row2">
+        <div class="metric"><div class="l">Última vistoria da Codesal</div><div class="v" style="font-size:16px" id="pubVistoria">—</div></div>
+        <div class="metric"><div class="l">Abrigo mais próximo</div><div class="v" style="font-size:16px" id="pubAbrigo">—</div></div>
+      </div>
+      <div class="metric">
+        <div class="l">Viu algo diferente? Avise a Defesa Civil</div>
+        <div class="reports" style="margin-top:8px">
+          <button class="btn-ghost" onclick="citizenReport('trinca nova em muro')">Trinca nova</button>
+          <button class="btn-ghost" onclick="citizenReport('água minando no barranco')">Água minando</button>
+          <button class="btn-ghost" onclick="citizenReport('lona rasgada')">Lona rasgada</button>
+          <button class="btn-ghost" onclick="citizenReport('entulho na encosta')">Entulho</button>
+        </div>
+        <p class="note" style="margin-top:6px">Emergência: ligue 199. Receba alertas por SMS enviando seu CEP para 40199.</p>
+      </div>
+      <p class="note">Esta tela não mostra notas ou percentuais de risco de ruas ou imóveis.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= PRÉ-ALERTA ======================= -->
+<div class="backdrop" id="alertModal">
+  <div class="modal">
+    <h2>⚠ Pré-alerta crítico</h2>
+    <div class="box" id="alertBox"></div>
+    <p>O sensor indica que o ponto passou do limite crítico. <b>Nenhum alerta público foi enviado.</b> Confirme após checar o cenário.</p>
+    <ul class="dispatch" id="dispatch" style="display:none">
+      <li><span>Codesal · equipe de vistoria</span><span>⏳</span></li>
+      <li><span>Guarda Civil Municipal · isolamento da área</span><span>⏳</span></li>
+      <li><span>Transalvador · desvio de trânsito</span><span>⏳</span></li>
+      <li><span>Samu · prontidão</span><span>⏳</span></li>
+      <li><span>Moradores · SMS 40199 e sirene local</span><span>⏳</span></li>
+    </ul>
+    <div class="actions" id="alertActions">
+      <button class="btn-ghost" onclick="dismissAlert()">Descartar (falso positivo)</button>
+      <button class="btn-danger" onclick="confirmAlert()">Confirmar alerta</button>
+    </div>
+    <p class="law">A decisão de alertar e evacuar é da Defesa Civil (Lei 12.608/2012). O Encosta Viva leva a informação e registra quem confirmou e quando.</p>
+  </div>
+</div>
+
+<!-- ======================= CONTROLE DA DEMO ======================= -->
+<div id="control">
+  <div class="h" onclick="toggleControl()"><span>🎛 Controle da demonstração</span><span id="ctlToggle">–</span></div>
+  <div class="body">
+    <select id="ctlPoint" onchange="selectPoint(this.value)"></select>
+    <div class="row">
+      <button class="btn-danger" onclick="setTrend('piora')">▲ Simular piora</button>
+      <button class="btn-ok" onclick="setTrend('melhora')">▼ Simular melhora</button>
+    </div>
+    <div class="row">
+      <button class="btn-ghost" onclick="addRain(40)">🌧 Chuva +40 mm</button>
+      <button class="btn-ghost" onclick="resetRain()">☀ Zerar chuva</button>
+    </div>
+    <div class="row">
+      <button class="btn-ghost" onclick="fieldReport()">📋 Fiscal registra vistoria</button>
+      <button class="btn-ghost" onclick="resetDemo()">↺ Reiniciar</button>
+    </div>
+    <div class="k">Atalhos: P piora · M melhora · C chuva · R reiniciar · H esconder este painel</div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Encosta Viva · protótipo de demonstração (dados 100% sintéticos)
+   Núcleo: coletar → tratar → classificar → avisar (piora e melhora)
+   ============================================================ */
+const STORE = 'encostaViva.v1';
+const TICK_MS = 1500;          // uma leitura a cada 1,5 s (acelerado para a demo)
+const LIMITS = { atencao: 0.5, critico: 1.5 };   // mm/h, ilustrativos ("definidos pela Codesal")
+const HYST = 3;                // leituras seguidas abaixo do limite para confirmar melhora
+const RAIN_STAGES = [ { min: 150, name: 'Alerta', cls: 'critico' }, { min: 80, name: 'Atenção', cls: 'atencao' }, { min: 0, name: 'Normal', cls: 'normal' } ];
+
+const BASE_POINTS = [
+  { id: 'STP-A', name: 'Ponto A · Rua da Encosta', area: 'São Tomé de Paripe', r: 'R4', lat: -12.8296, lng: -38.4712, vistoria: '02/12/2026', abrigo: 'Escola Municipal de São Tomé de Paripe' },
+  { id: 'STP-B', name: 'Ponto B · Escadaria', area: 'São Tomé de Paripe', r: 'R3', lat: -12.8318, lng: -38.4690, vistoria: '02/12/2026', abrigo: 'Escola Municipal de São Tomé de Paripe' },
+  { id: 'STP-C', name: 'Ponto C · Muro de arrimo', area: 'São Tomé de Paripe', r: 'R3', lat: -12.8275, lng: -38.4738, vistoria: '28/11/2026', abrigo: 'Escola Municipal de São Tomé de Paripe' },
+  { id: 'CUR-D', name: 'Ponto D · Talude', area: 'Curralinho', r: 'R3', lat: -12.9772, lng: -38.4418, vistoria: '30/11/2026', abrigo: 'Centro comunitário do bairro' },
+  { id: 'CUR-E', name: 'Ponto E · Crista', area: 'Curralinho', r: 'R2', lat: -12.9789, lng: -38.4397, vistoria: '25/11/2026', abrigo: 'Centro comunitário do bairro' },
+];
+const CCO = { lat: -12.8935, lng: -38.4845, name: 'CCO · Boa Vista do Lobato' };
+const LABEL = { normal: 'Normal', atencao: 'Atenção', critico: 'Crítico' };
+const RANK = { normal: 0, atencao: 1, critico: 2 };
+
+let S, selected, map, markers = {}, timer, pendingAlert = null;
+
+/* ---------- estado e persistência ---------- */
+function freshState() {
+  const t0 = Date.now();
+  return {
+    rain: 12, rainStage: 'Normal', tick: 0,
+    points: BASE_POINTS.map((p, i) => ({ ...p, trend: 'estavel', rate: 0.08 + i * 0.03, opening: 0, state: 'normal', below: 0,
+      temp: 27, history: [], confirmedAt: null })),
+    events: [{ kind: 'info', title: 'Monitoramento iniciado: 5 pontos em São Tomé de Paripe e Curralinho', meta: 'Fonte de dados: sintética (demonstração)', at: t0 }],
+  };
+}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+function load() { try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.points) return s; } catch (e) {} return null; }
+
+/* ---------- 1. COLETAR (simulação do sensor) ---------- */
+function simulate(p) {
+  const target = p.trend === 'piora' ? 2.3 : p.trend === 'melhora' ? 0.06 : (0.08 + (p.id.charCodeAt(4) % 3) * 0.04);
+  const speed = p.trend === 'piora' ? 0.16 : p.trend === 'melhora' ? 0.22 : 0.1;
+  p.rate += (target - p.rate) * speed;
+  const hour = new Date().getHours() + new Date().getMinutes() / 60;
+  p.temp = 26 + 5 * Math.sin((hour - 9) / 24 * 2 * Math.PI) + (Math.random() - .5) * .4;
+  const thermal = (p.temp - 26) * 0.03;                 // efeito da dilatação no sensor bruto
+  const noise = (Math.random() - .5) * 0.06;
+  const raw = Math.max(0, p.rate + thermal + noise);
+  /* ---------- 2. TRATAR ---------- */
+  const compensated = Math.max(0, raw - thermal);         // compensação térmica
+  const last = p.history.slice(-2).map(h => h.v);
+  const smooth = (compensated + last.reduce((a, b) => a + b, 0)) / (last.length + 1);   // média móvel curta
+  p.opening += smooth * (TICK_MS / 3600000) * 60;        // abertura acumulada (escala da demo)
+  p.history.push({ t: Date.now(), v: +smooth.toFixed(3), raw: +raw.toFixed(3) });
+  if (p.history.length > 60) p.history.shift();
+  return smooth;
+}
+
+/* ---------- 3. CLASSIFICAR + 4. AVISAR ---------- */
+function classify(v) { return v >= LIMITS.critico ? 'critico' : v >= LIMITS.atencao ? 'atencao' : 'normal'; }
+function evaluate(p, v) {
+  const next = classify(v);
+  if (RANK[next] > RANK[p.state]) {           // piorou: avisa na hora
+    changeState(p, next, v); p.below = 0;
+  } else if (RANK[next] < RANK[p.state]) {    // melhorou: exige leituras seguidas (evita alarme falso)
+    p.below++;
+    if (p.below >= HYST) { changeState(p, next, v); p.below = 0; }
+  } else p.below = 0;
+}
+function changeState(p, next, v) {
+  const prev = p.state; p.state = next;
+  const worse = RANK[next] > RANK[prev];
+  const msg = `${p.name} · ${p.area} · trinca ${v.toFixed(2)} mm/h · ${LABEL[prev]} → ${LABEL[next]}`;
+  addEvent(worse ? 'piora' : 'melhora', msg, worse
+    ? (next === 'critico' ? 'Pré-alerta enviado ao plantão do CCO · aguardando confirmação humana' : 'Aviso enviado ao painel do CCO e à Codesal')
+    : (next === 'normal' ? 'Situação estabilizada · ocorrência pode ser encerrada e a equipe liberada' : 'Melhora registrada · continua em acompanhamento'));
+  if (worse && next === 'critico') openAlert(p, v);
+  if (!worse) {
+    if (pendingAlert && pendingAlert.id === p.id && next !== 'critico') closeAlertSilently();
+    showBanner(next === 'normal' ? `▼ ${p.name} (${p.area}) estabilizado: voltou ao estado Normal` : `▼ ${p.name} (${p.area}) melhorou: ${LABEL[prev]} → ${LABEL[next]}`, 'ok');
+  } else if (next === 'atencao') showBanner(`▲ ${p.name} (${p.area}) piorou: Normal → Atenção`, 'warn');
+}
+function addEvent(kind, title, meta) { S.events.unshift({ kind, title, meta, at: Date.now() }); if (S.events.length > 80) S.events.pop(); }
+
+/* ---------- chuva e estágio oficial (80 / 150 mm em 72 h) ---------- */
+function rainStage(mm) { return RAIN_STAGES.find(s => mm >= s.min); }
+function addRain(mm) {
+  const before = rainStage(S.rain).name; S.rain += mm; const st = rainStage(S.rain);
+  addEvent('info', `Chuva acumulada em 72 h: ${S.rain} mm (pluviômetros Codesal/Cemaden)`, 'Leitura integrada das estações existentes');
+  if (st.name !== before) addEvent(st.cls === 'normal' ? 'melhora' : 'piora', `Estágio oficial da Codesal: ${before} → ${st.name}`, st.name === 'Atenção' ? 'Limiar de 80 mm em 72 h atingido' : st.name === 'Alerta' ? 'Limiar de 150 mm em 72 h atingido' : 'Abaixo de 80 mm em 72 h');
+  save(); render();
+}
+function resetRain() {
+  const before = rainStage(S.rain).name; S.rain = 0;
+  addEvent('info', 'Chuva acumulada em 72 h zerada (período seco)', 'Simulação');
+  if (before !== 'Normal') addEvent('melhora', `Estágio oficial da Codesal: ${before} → Normal`, 'Abaixo de 80 mm em 72 h');
+  save(); render();
+}
+
+/* ---------- pré-alerta e confirmação humana ---------- */
+function openAlert(p, v) {
+  pendingAlert = p;
+  document.getElementById('alertBox').innerHTML = `<b>${p.name}</b> · ${p.area} · classe ${p.r}<br>Velocidade de abertura da trinca: <b>${v.toFixed(2)} mm/h</b> (limite crítico ${LIMITS.critico} mm/h)<br>Horário: ${fmt(Date.now())}`;
+  const d = document.getElementById('dispatch'); d.style.display = 'none'; d.querySelectorAll('li').forEach(li => { li.classList.remove('done'); li.lastElementChild.textContent = '⏳'; });
+  document.getElementById('alertActions').style.display = 'flex';
+  document.getElementById('alertModal').classList.add('show');
+}
+function confirmAlert() {
+  const p = pendingAlert; if (!p) return;
+  document.getElementById('alertActions').style.display = 'none';
+  const d = document.getElementById('dispatch'); d.style.display = 'grid';
+  addEvent('acao', `Alerta CONFIRMADO pelo operador do CCO · ${p.name} · ${p.area}`, 'Acionados: Codesal, Guarda Civil, Transalvador, Samu, moradores (SMS 40199)');
+  p.confirmedAt = Date.now(); save(); render();
+  [...d.querySelectorAll('li')].forEach((li, i) => setTimeout(() => { li.classList.add('done'); li.lastElementChild.textContent = '✓ enviado'; }, 350 * (i + 1)));
+  setTimeout(() => { document.getElementById('alertModal').classList.remove('show'); pendingAlert = null; }, 350 * 6 + 1400);
+}
+function dismissAlert() {
+  const p = pendingAlert; if (!p) return;
+  addEvent('info', `Pré-alerta descartado pelo operador · ${p.name}`, 'Registrado como falso positivo; nenhum alerta público enviado');
+  document.getElementById('alertModal').classList.remove('show'); pendingAlert = null; save(); render();
+}
+function closeAlertSilently() { document.getElementById('alertModal').classList.remove('show'); pendingAlert = null; }
+
+/* ---------- ações da demo ---------- */
+function setTrend(tr) {
+  const p = S.points.find(x => x.id === selected); if (!p) return;
+  p.trend = tr;
+  if (tr === 'melhora') addEvent('info', `Equipe atuou no local (${p.name}): lona trocada e drenagem desobstruída`, 'Registro de campo · acompanhando a resposta do sensor');
+  save(); render();
+}
+function fieldReport() {
+  const p = S.points.find(x => x.id === selected);
+  p.vistoria = new Date().toLocaleDateString('pt-BR');
+  addEvent('info', `Fiscal registrou vistoria em ${p.name} · ${p.area}`, 'App do fiscal (offline, sincronizado ao recuperar sinal)');
+  save(); render();
+}
+function citizenReport(what) {
+  const area = document.getElementById('pubArea').value;
+  addEvent('info', `Morador reportou ${what} · ${area}`, 'Canal público · encaminhado à Codesal para vistoria');
+  save(); showBanner(`Obrigado! Seu aviso sobre ${what} foi enviado à Defesa Civil.`, 'ok');
+}
+function resetDemo() {
+  localStorage.removeItem(STORE); S = freshState(); selected = 'STP-A'; closeAlertSilently();
+  for (let i = 0; i < 20; i++) S.points.forEach(p => simulate(p));
+  save(); render(); showBanner('Demonstração reiniciada', 'ok');
+}
+
+/* ---------- loop ---------- */
+function step() {
+  S.tick++;
+  S.points.forEach(p => evaluate(p, simulate(p)));
+  save(); render();
+}
+
+/* ---------- renderização ---------- */
+const fmt = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const cur = p => p.history.length ? p.history[p.history.length - 1].v : 0;
+
+function render() {
+  renderKPIs(); renderPoints(); renderDetail(); renderTimeline(); renderMarkers(); renderStage();
+  if (document.getElementById('viewMorador').style.display === 'block') renderPublic();
+}
+function renderKPIs() {
+  const c = s => S.points.filter(p => p.state === s).length;
+  const today = S.events.filter(e => e.kind === 'piora' || e.kind === 'melhora');
+  const st = rainStage(S.rain);
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">Pontos monitorados</div><div class="kpi-val">${S.points.length}</div><div class="kpi-sub">2 áreas · leitura a cada 1,5 s (demo)</div></div>
+    <div class="kpi"><div class="kpi-label">Em atenção</div><div class="kpi-val" style="color:var(--warn)">${c('atencao')}</div><div class="kpi-sub">acima de ${LIMITS.atencao} mm/h</div></div>
+    <div class="kpi"><div class="kpi-label">Críticos</div><div class="kpi-val" style="color:var(--crit)">${c('critico')}</div><div class="kpi-sub">acima de ${LIMITS.critico} mm/h</div></div>
+    <div class="kpi"><div class="kpi-label">Mudanças de estado</div><div class="kpi-val">${today.length}</div><div class="kpi-sub">▲ ${today.filter(e => e.kind === 'piora').length} pioras · ▼ ${today.filter(e => e.kind === 'melhora').length} melhoras</div></div>
+    <div class="kpi"><div class="kpi-label">Chuva 72 h · estágio oficial</div><div class="kpi-val">${S.rain} mm</div><div class="kpi-sub"><span class="state ${st.cls}">${st.name}</span> · 80 / 150 mm</div></div>`;
+}
+function renderPoints() {
+  document.getElementById('points').innerHTML = S.points.map(p => `
+    <div class="point ${p.state} ${p.id === selected ? 'sel' : ''}" onclick="selectPoint('${p.id}')">
+      <div class="point-top"><span class="point-name">${p.name.split(' · ')[0]}</span><span class="state ${p.state}">${LABEL[p.state]}</span></div>
+      <div class="point-sub">${p.area} · <span class="rclass">${p.r}</span> · ${cur(p).toFixed(2)} mm/h ${p.trend === 'piora' ? '↗' : p.trend === 'melhora' ? '↘' : ''}</div>
+    </div>`).join('');
+  const sel = document.getElementById('ctlPoint');
+  if (!sel.options.length) sel.innerHTML = S.points.map(p => `<option value="${p.id}">${p.name.split(' · ')[0]} · ${p.area}</option>`).join('');
+  sel.value = selected;
+}
+function renderDetail() {
+  const p = S.points.find(x => x.id === selected);
+  document.getElementById('selTag').textContent = p.id;
+  const last = p.history[p.history.length - 1] || { raw: 0 };
+  document.getElementById('detail').innerHTML = `
+    <div class="detail-head">
+      <div><h3>${p.name}</h3><div class="point-sub">${p.area} · classe legal <span class="rclass">${p.r}</span> · sensor de trinca ${p.id}</div></div>
+      <span class="state ${p.state}" style="font-size:13px;padding:4px 12px">${LABEL[p.state]}</span>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="l">Abertura agora</div><div class="v">${cur(p).toFixed(2)}</div><div class="s">mm/h (compensada)</div></div>
+      <div class="metric"><div class="l">Leitura bruta</div><div class="v">${last.raw.toFixed(2)}</div><div class="s">mm/h, antes do tratamento</div></div>
+      <div class="metric"><div class="l">Temperatura</div><div class="v">${p.temp.toFixed(1)}°</div><div class="s">usada na compensação</div></div>
+      <div class="metric"><div class="l">Última vistoria</div><div class="v" style="font-size:15px">${p.vistoria}</div><div class="s">${p.confirmedAt ? 'alerta confirmado ' + fmt(p.confirmedAt) : 'sem alerta ativo'}</div></div>
+    </div>`;
+  drawChart(p);
+}
+function drawChart(p) {
+  const W = 460, H = 170, pad = 22, max = 2.6;
+  const y = v => H - pad - (Math.min(v, max) / max) * (H - pad * 2);
+  const h = p.history, n = Math.max(h.length - 1, 1);
+  const x = i => pad + (i / n) * (W - pad * 2);
+  const line = h.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(d.v).toFixed(1)}`).join(' ');
+  const area = h.length ? `${line} L${x(h.length - 1)},${H - pad} L${pad},${H - pad} Z` : '';
+  const grid = [0, 0.5, 1, 1.5, 2, 2.5].map(v => `<line x1="${pad}" x2="${W - pad}" y1="${y(v)}" y2="${y(v)}" stroke="#1e293b"/><text x="2" y="${y(v) + 3}" fill="#64748b" font-size="9">${v}</text>`).join('');
+  document.getElementById('chart').innerHTML = `${grid}
+    <rect x="${pad}" y="${y(max)}" width="${W - pad * 2}" height="${y(LIMITS.critico) - y(max)}" fill="rgba(239,68,68,.07)"/>
+    <rect x="${pad}" y="${y(LIMITS.critico)}" width="${W - pad * 2}" height="${y(LIMITS.atencao) - y(LIMITS.critico)}" fill="rgba(245,158,11,.06)"/>
+    <line x1="${pad}" x2="${W - pad}" y1="${y(LIMITS.atencao)}" y2="${y(LIMITS.atencao)}" stroke="#f59e0b" stroke-dasharray="5 4"/>
+    <line x1="${pad}" x2="${W - pad}" y1="${y(LIMITS.critico)}" y2="${y(LIMITS.critico)}" stroke="#ef4444" stroke-dasharray="5 4"/>
+    <path d="${area}" fill="rgba(56,189,248,.12)"/>
+    <path d="${line}" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+    ${h.length ? `<circle cx="${x(h.length - 1)}" cy="${y(h[h.length - 1].v)}" r="4" fill="#38bdf8"/>` : ''}`;
+}
+function renderTimeline() {
+  const ic = { piora: '▲', melhora: '▼', info: 'i', acao: '✓' };
+  document.getElementById('timeline').innerHTML = S.events.length ? S.events.slice(0, 40).map(e => `
+    <div class="ev ${e.kind}"><div class="ic">${ic[e.kind]}</div><div><div class="t">${e.title}</div><div class="m">${fmt(e.at)} · ${e.meta}</div></div></div>`).join('') : '<div class="empty">Nenhum aviso ainda.</div>';
+}
+function renderStage() {
+  const st = rainStage(S.rain);
+  document.getElementById('stageBox').innerHTML = `<span class="state ${st.cls}">${st.name}</span> &nbsp; ${S.rain} mm em 72 h · Atenção a partir de 80 mm · Alerta a partir de 150 mm`;
+}
+function selectPoint(id) { selected = id; render(); if (map && markers[id]) map.panTo(markers[id].getLatLng()); }
+
+/* ---------- mapa: Leaflet online, esquemático offline ---------- */
+const COLOR = { normal: '#22c55e', atencao: '#f59e0b', critico: '#ef4444' };
+function initMap() {
+  if (typeof L === 'undefined') return useSchematic();
+  try {
+    map = L.map('map', { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
+    map.fitBounds(S.points.map(p => [p.lat, p.lng]).concat([[CCO.lat, CCO.lng]]), { padding: [28, 28] });
+    let tilesOk = false, tileErr = 0;
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 18, className: 'dark-tiles' });
+    tiles.on('tileload', () => { tilesOk = true; });
+    tiles.on('tileerror', () => { if (++tileErr > 4 && !tilesOk) useSchematic(); });
+    tiles.addTo(map);
+    setTimeout(() => { if (!tilesOk) useSchematic(); }, 5000);
+    L.marker([CCO.lat, CCO.lng], { icon: L.divIcon({ className: '', html: '<div style="background:#0284c7;color:#fff;font-weight:800;font-size:11px;padding:3px 7px;border-radius:6px;white-space:nowrap;border:1px solid #7dd3fc">CCO</div>' }) }).addTo(map).bindPopup(CCO.name);
+    S.points.forEach(p => {
+      markers[p.id] = L.circleMarker([p.lat, p.lng], { radius: 10, weight: 2, color: '#0b1324', fillOpacity: .95 }).addTo(map)
+        .on('click', () => selectPoint(p.id)).bindTooltip(`${p.name.split(' · ')[0]} · ${p.area}`);
+    });
+  } catch (e) { useSchematic(); }
+}
+function renderMarkers() {
+  if (map && document.getElementById('schematic').style.display !== 'block') {
+    S.points.forEach(p => { const m = markers[p.id]; if (m) m.setStyle({ fillColor: COLOR[p.state], radius: p.state === 'critico' ? 13 : p.id === selected ? 11 : 9 }); });
+  } else drawSchematic();
+}
+function useSchematic() {
+  document.getElementById('map').style.display = 'none';
+  document.getElementById('schematic').style.display = 'block';
+  document.getElementById('mapTag').textContent = 'mapa esquemático (offline)';
+  drawSchematic();
+}
+function drawSchematic() {
+  const el = document.getElementById('schematic'); if (el.style.display !== 'block') return;
+  const box = { lat1: -12.80, lat2: -13.00, lng1: -38.53, lng2: -38.39 };
+  const px = (lat, lng) => [((lng - box.lng1) / (box.lng2 - box.lng1)) * 600, ((lat - box.lat1) / (box.lat2 - box.lat1)) * 330];
+  const pts = S.points.map((p, i) => { let [x, y] = px(p.lat, p.lng); x += (i % 3) * 26 - 26; y += (i % 2) * 18; return `<g onclick="selectPoint('${p.id}')" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${p.state === 'critico' ? 12 : 9}" fill="${COLOR[p.state]}" stroke="#0b1324" stroke-width="2"/><text x="${x}" y="${y - 14}" fill="#e5e7eb" font-size="10.5" text-anchor="middle">${p.id}</text></g>`; }).join('');
+  const [cx, cy] = px(CCO.lat, CCO.lng);
+  el.innerHTML = `<svg viewBox="0 0 600 330" width="100%" height="100%">
+    <path d="M0,0 L170,0 C150,60 120,110 135,170 C150,230 105,280 60,330 L0,330 Z" fill="#0c2340"/>
+    <text x="20" y="200" fill="#3b5b85" font-size="12" transform="rotate(-70 20 200)">Baía de Todos-os-Santos</text>
+    <text x="250" y="105" fill="#64748b" font-size="12">Subúrbio Ferroviário</text>
+    <text x="470" y="250" fill="#64748b" font-size="12">Miolo / Orla</text>
+    <rect x="${cx - 18}" y="${cy - 10}" width="36" height="18" rx="4" fill="#0284c7"/><text x="${cx}" y="${cy + 3}" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">CCO</text>
+    ${pts}
+    <text x="590" y="322" fill="#475569" font-size="10" text-anchor="end">esquemático, fora de escala</text></svg>`;
+}
+
+/* ---------- visão do morador ---------- */
+function renderPublic() {
+  const sel = document.getElementById('pubArea');
+  const areas = [...new Set(S.points.map(p => p.area))];
+  if (!sel.options.length) sel.innerHTML = areas.map(a => `<option>${a}</option>`).join('');
+  const ps = S.points.filter(p => p.area === sel.value);
+  const worst = ps.reduce((w, p) => RANK[p.state] > RANK[w] ? p.state : w, 'normal');
+  const recentBetter = S.events.find(e => e.kind === 'melhora' && e.title.includes(sel.value) && e.title.includes('→ Normal'));
+  const text = {
+    normal: recentBetter ? 'Situação estabilizada. A Defesa Civil segue acompanhando a área.' : 'Sem alteração no momento. A Defesa Civil acompanha a área.',
+    atencao: 'Atenção: a Defesa Civil identificou mudança e está acompanhando de perto. Fique atento aos avisos.',
+    critico: 'A Defesa Civil está avaliando a área. Siga as orientações oficiais e o SMS 40199.',
+  }[worst];
+  document.getElementById('pubStage').innerHTML = `<div class="stage ${worst}"><div class="note">Estágio do bairro</div><div class="big">${LABEL[worst]}</div><div style="margin-top:4px">${text}</div></div>`;
+  const key = d => d.split('/').reverse().join('');
+  document.getElementById('pubVistoria').textContent = ps.map(p => p.vistoria).sort((a, b) => key(a).localeCompare(key(b))).slice(-1)[0];
+  document.getElementById('pubAbrigo').textContent = ps[0].abrigo;
+}
+function setView(v) {
+  document.getElementById('viewCCO').style.display = v === 'cco' ? 'block' : 'none';
+  document.getElementById('viewMorador').style.display = v === 'morador' ? 'block' : 'none';
+  document.getElementById('tabCCO').classList.toggle('active', v === 'cco');
+  document.getElementById('tabMorador').classList.toggle('active', v === 'morador');
+  if (v === 'morador') renderPublic(); else if (map) setTimeout(() => map.invalidateSize(), 50);
+}
+
+/* ---------- utilidades de UI ---------- */
+let bannerT;
+function showBanner(msg, kind) {
+  const b = document.getElementById('banner'); b.textContent = msg; b.className = 'show' + (kind === 'warn' ? ' warn' : '');
+  clearTimeout(bannerT); bannerT = setTimeout(() => b.className = (kind === 'warn' ? 'warn' : ''), 4200);
+}
+function toggleControl() { const c = document.getElementById('control'); c.classList.toggle('min'); document.getElementById('ctlToggle').textContent = c.classList.contains('min') ? '+' : '–'; }
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  const k = e.key.toLowerCase();
+  if (k === 'p') setTrend('piora'); else if (k === 'm') setTrend('melhora'); else if (k === 'c') addRain(40);
+  else if (k === 'r') resetDemo(); else if (k === 'h') document.getElementById('control').style.display = document.getElementById('control').style.display === 'none' ? 'block' : 'none';
+  else if (k === 'enter' && pendingAlert) confirmAlert();
+});
+setInterval(() => document.getElementById('clock').textContent = new Date().toLocaleTimeString('pt-BR'), 1000);
+
+/* ---------- início ---------- */
+S = load();
+if (!S) { S = freshState(); for (let i = 0; i < 20; i++) S.points.forEach(p => simulate(p)); }
+selected = 'STP-A';
+initMap(); render();
+timer = setInterval(step, TICK_MS);
+</script>
+</body>
+</html>
