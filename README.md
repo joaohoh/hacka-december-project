@@ -10,6 +10,7 @@ Projeto da equipe 17 no Smart City Hack UNIFACS (04 a 05/12/2026). Desafio: "Com
 |---|---|
 | [prototipo/index.html](prototipo/index.html) | **Protótipo do painel do CCO** (duplo clique para abrir; instruções em [prototipo/README.md](prototipo/README.md)) |
 | [docs/plano-final.md](docs/plano-final.md) | **Plano final passo a passo até o pitch das 5h** (uma etapa por vez) |
+| [docs/pitch/encosta-viva-pitch.pptx](docs/pitch/encosta-viva-pitch.pptx) | **Deck do pitch** (9 slides, falas nas notas); reserva em PDF e roteiro, banca e instruções em [docs/pitch/](docs/pitch/roteiro-e-banca.md) |
 | [docs/encosta-viva-5min.pdf](docs/encosta-viva-5min.pdf) | A ideia em 5 minutos de leitura |
 | [docs/ideia-maxima.md](docs/ideia-maxima.md) | Versão consolidada e oficial: escopo, funcionamento, pitch, MVP e pendências |
 | [docs/plano-implementacao.md](docs/plano-implementacao.md) | Plano anterior: perguntas da banca, plano B e detalhes do protótipo |
@@ -26,6 +27,7 @@ Projeto da equipe 17 no Smart City Hack UNIFACS (04 a 05/12/2026). Desafio: "Com
     ├── ideia-maxima.md           versão oficial da solução
     ├── encosta-viva-5min.pdf     resumo para leitura rápida
     ├── plano-final.md            passo a passo até o pitch
+    ├── pitch/                    deck (.pptx e .pdf), prints e roteiro com perguntas da banca
     ├── plano-implementacao.md    plano anterior (banca e plano B)
     ├── referencias.md            desafio, estrutura do pitch e referências internacionais
     ├── referencias-salvador-codesal.md   Codesal, Cemaden, SGB, marco legal

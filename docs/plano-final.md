@@ -9,6 +9,14 @@ Criado em 05/12/2026 às 02h35 (horário de Salvador). Pitch de **5 minutos às 
 - ideia oficial em [ideia-maxima.md](ideia-maxima.md);
 - texto e diagrama para os slides em [encosta-viva-5min.pdf](encosta-viva-5min.pdf).
 
+**Atualização (02h50):** já foram feitos
+- a etapa 1 (branch `prototipo` no GitHub);
+- o reforço do protótipo para o palco (biblioteca do mapa dentro da pasta, proteção contra Enter duplo, aviso que não fica preso na tela);
+- o deck de 9 slides com as falas nas notas, os prints e a reserva em PDF, em [pitch/](pitch/);
+- o roteiro, as respostas da banca e as instruções de cada etapa da equipe, em [pitch/roteiro-e-banca.md](pitch/roteiro-e-banca.md).
+
+As etapas 4, 5 e 7 viram **revisão** do que já está pronto, não construção.
+
 **Papéis** (ajustem a quem está na sala):
 
 | Papel | Sugestão | Faz |
@@ -35,11 +43,11 @@ Copiar a pasta `prototipo/` para o notebook que vai ao palco. Rodar o roteiro da
 **Pronto quando:** P → atenção → crítico → Confirmar → M → normal roda nos dois casos.
 
 ### Etapa 4 · 02h55–03h35 · Slides (Kawan) + Conteúdo (Adaime) · Montar o deck
-Em paralelo com a etapa 3. Google Slides, tema escuro com verde, no máximo 2 fontes. Seguir o roteiro minuto a minuto abaixo. Adaime coloca a fonte de cada número no rodapé.
-**Pronto quando:** os 9 slides têm título e texto, ainda que sem acabamento visual.
+Em paralelo com a etapa 3. **O deck já está pronto** em [pitch/encosta-viva-pitch.pptx](pitch/encosta-viva-pitch.pptx), com fontes no rodapé e falas nas notas. Subam no Google Slides (Novo → Upload) ou abram no PowerPoint, leiam juntos e ajustem textos se quiserem. Adaime confere os números.
+**Pronto quando:** os dois leram os 9 slides e as notas e concordam com o texto.
 
 ### Etapa 5 · 03h05–03h35 · Demo (João) + Painel (Daniel) · Prints e ensaio da demo
-Tirar 2 prints do painel para os slides (todos normais; ponto crítico com pré-alerta aberto) e mandar para o Kawan. João ensaia o roteiro da demo 3 vezes cronometrando: tem que caber em 1 min 15 s.
+Os prints já estão nos slides e em [pitch/prints/](pitch/prints/). João ensaia o roteiro da demo 3 vezes cronometrando: tem que caber em 1 min 15 s.
 **Pronto quando:** prints entregues e demo dentro do tempo.
 
 ### Etapa 6 · 03h35–03h45 · Todos · Checkpoint

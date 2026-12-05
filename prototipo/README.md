@@ -14,7 +14,9 @@ Página única (`index.html`) para a demonstração no pitch. Os **dados são 10
 
   e acesse http://localhost:8765
 
-Com internet, o mapa real de Salvador aparece (OpenStreetMap). Sem internet, o painel troca sozinho para um **mapa esquemático offline** em até 5 segundos. Todo o resto funciona igual.
+A biblioteca do mapa (Leaflet 1.9.4, licença BSD) vem junto na pasta `vendor/`, então a página abre sem internet e não trava em Wi-Fi lento. **Copie a pasta `prototipo/` inteira**, não só o `index.html`. Com internet, o mapa real de Salvador aparece (OpenStreetMap). Sem internet, o painel troca sozinho para um **mapa esquemático offline** em até 5 segundos. Todo o resto funciona igual.
+
+**Abra só uma aba do painel.** Duas abas abertas disputam o mesmo estado salvo no navegador.
 
 ## Controles da demonstração
 
@@ -28,6 +30,8 @@ Com internet, o mapa real de Salvador aparece (OpenStreetMap). Sem internet, o p
 | H | | Esconde ou mostra o painel de controle |
 
 A caixa de seleção do painel de controle escolhe qual ponto recebe piora ou melhora.
+
+Proteções para o palco: Enter repetido não confirma o alerta duas vezes; depois de clicar num botão, Enter ou espaço não o acionam de novo; Ctrl+R, Ctrl+P e tecla segurada não disparam a demo.
 
 ## O que o painel mostra
 
