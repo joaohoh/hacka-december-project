@@ -10,6 +10,7 @@ Projeto da equipe 17 no Smart City Hack UNIFACS (04 a 05/12/2026). Desafio: "Com
 |---|---|
 | [docs/encosta-viva-5min.pdf](docs/encosta-viva-5min.pdf) | A ideia em 5 minutos de leitura |
 | [docs/ideia-maxima.md](docs/ideia-maxima.md) | Versão consolidada e oficial: escopo, funcionamento, pitch, MVP e pendências |
+| [docs/plano-implementacao.md](docs/plano-implementacao.md) | Plano até o pitch das 5h: fases, papéis, slides, protótipo, plano B e checklist |
 | [CLAUDE.md](CLAUDE.md) | Instruções para as IAs que ajudam no desenvolvimento |
 
 ## Estrutura
@@ -21,6 +22,7 @@ Projeto da equipe 17 no Smart City Hack UNIFACS (04 a 05/12/2026). Desafio: "Com
 └── docs/
     ├── ideia-maxima.md           versão oficial da solução
     ├── encosta-viva-5min.pdf     resumo para leitura rápida
+    ├── plano-implementacao.md    plano até o pitch
     ├── referencias.md            desafio, estrutura do pitch e referências internacionais
     ├── referencias-salvador-codesal.md   Codesal, Cemaden, SGB, marco legal
     ├── referencias-niteroi-uff-sensores.md   caso Niterói/UFF e custos de sensores
