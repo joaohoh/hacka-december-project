@@ -14,7 +14,7 @@ Página única (`index.html`) para a demonstração no pitch. Os **dados são 10
 
   e acesse http://localhost:8765
 
-A biblioteca do mapa (Leaflet 1.9.4, licença BSD) vem junto na pasta `vendor/`, então a página abre sem internet e não trava em Wi-Fi lento. **Copie a pasta `prototipo/` inteira**, não só o `index.html`. Com internet, o mapa real de Salvador aparece (OpenStreetMap). Sem internet, o painel troca sozinho para um **mapa esquemático offline** em até 5 segundos. Todo o resto funciona igual.
+A biblioteca do mapa (Leaflet 1.9.4, licença BSD) vem junto na pasta `vendor/`, então a página abre sem internet e não trava em Wi-Fi lento. **Copie a pasta `prototipo/` inteira**, não só o `index.html`. Com internet, o mapa real de Salvador aparece (base escura da Esri, que funciona aberta direto do arquivo; o OpenStreetMap bloqueia esse uso). Sem internet, o painel troca sozinho para um **mapa esquemático offline** em até 5 segundos. Todo o resto funciona igual.
 
 **Abra só uma aba do painel.** Duas abas abertas disputam o mesmo estado salvo no navegador.
 
@@ -27,6 +27,7 @@ A biblioteca do mapa (Leaflet 1.9.4, licença BSD) vem junto na pasta `vendor/`,
 | M | ▼ Simular melhora | Lona trocada: crítico → atenção → normal (cerca de 15 s), com aviso de melhora |
 | C | 🌧 Chuva +40 mm | Soma chuva em 72 h e muda o estágio oficial (80 mm atenção, 150 mm alerta) |
 | R | ↺ Reiniciar | Volta tudo ao início |
+| G | | Troca na mão entre o mapa real e o esquemático (use se o mapa real aparecer com erro) |
 | H | | Esconde ou mostra o painel de controle |
 
 A caixa de seleção do painel de controle escolhe qual ponto recebe piora ou melhora.

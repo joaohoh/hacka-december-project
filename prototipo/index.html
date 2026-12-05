@@ -76,7 +76,7 @@
   #map, #schematic { height: 340px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #08101f; overflow: hidden; }
   #schematic { display: none; }
   .leaflet-container { background: #08101f; font-family: inherit; }
-  .dark-tiles { filter: invert(1) hue-rotate(180deg) brightness(.8) contrast(.92) saturate(.5); }
+  .dark-tiles { filter: brightness(1.15) contrast(1.05); }
   .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--text); }
   .leaflet-bar a { background: var(--panel-2); color: var(--text); border-color: var(--border); }
   .leaflet-control-attribution { background: rgba(7,12,23,.7) !important; color: var(--faint) !important; }
@@ -308,7 +308,7 @@
       <button class="btn-ghost" onclick="fieldReport()">📋 Fiscal registra vistoria</button>
       <button class="btn-ghost" onclick="resetDemo()">↺ Reiniciar</button>
     </div>
-    <div class="k">Atalhos: P piora · M melhora · C chuva · R reiniciar · H esconder este painel</div>
+    <div class="k">Atalhos: P piora · M melhora · C chuva · R reiniciar · G mapa real/esquemático · H esconder este painel</div>
   </div>
 </div>
 
@@ -552,7 +552,10 @@ function initMap() {
     map = L.map('map', { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
     map.fitBounds(S.points.map(p => [p.lat, p.lng]).concat([[CCO.lat, CCO.lng]]), { padding: [28, 28] });
     let tilesOk = false, tileErr = 0;
-    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 18, className: 'dark-tiles' });
+    // Esri Dark Gray: funciona aberto direto do arquivo (file://), sem chave. O OpenStreetMap bloqueia esse uso.
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+    const tiles = L.tileLayer(ESRI + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles © Esri · HERE, Garmin, © OpenStreetMap', maxZoom: 16, className: 'dark-tiles' });
+    L.tileLayer(ESRI + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, zIndex: 5 }).addTo(map);
     tiles.on('tileload', () => { tilesOk = true; });
     tiles.on('tileerror', () => { if (++tileErr > 4 && !tilesOk) useSchematic(); });
     tiles.addTo(map);
@@ -568,6 +571,14 @@ function renderMarkers() {
   if (map && document.getElementById('schematic').style.display !== 'block') {
     S.points.forEach(p => { const m = markers[p.id]; if (m) m.setStyle({ fillColor: COLOR[p.state], radius: p.state === 'critico' ? 13 : p.id === selected ? 11 : 9 }); });
   } else drawSchematic();
+}
+function toggleMapMode() {   // G: troca na mão entre mapa real e esquemático (reserva se a internet do evento falhar)
+  const sch = document.getElementById('schematic');
+  if (sch.style.display === 'block' && map) {
+    sch.style.display = 'none'; document.getElementById('map').style.display = 'block';
+    document.getElementById('mapTag').textContent = 'Salvador · piloto São Tomé de Paripe';
+    setTimeout(() => map.invalidateSize(), 50); render();
+  } else useSchematic();
 }
 function useSchematic() {
   document.getElementById('map').style.display = 'none';
@@ -633,7 +644,8 @@ document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'enter' || k === ' ') e.preventDefault();
   if (k === 'p') setTrend('piora'); else if (k === 'm') setTrend('melhora'); else if (k === 'c') addRain(40);
-  else if (k === 'r') resetDemo(); else if (k === 'h') document.getElementById('control').style.display = document.getElementById('control').style.display === 'none' ? 'block' : 'none';
+  else if (k === 'r') resetDemo(); else if (k === 'g') toggleMapMode();
+  else if (k === 'h') document.getElementById('control').style.display = document.getElementById('control').style.display === 'none' ? 'block' : 'none';
   else if (k === 'enter' && pendingAlert) confirmAlert();
 });
 setInterval(() => document.getElementById('clock').textContent = new Date().toLocaleTimeString('pt-BR'), 1000);

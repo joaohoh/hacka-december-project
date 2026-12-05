@@ -40,7 +40,7 @@ Antes de subir: painel aberto **numa só aba**, tela cheia (F11), já com **R** 
 4. "A equipe trocou a lona." **M.** Em uns 15 s o ponto volta a normal e chega o aviso verde: "E quando melhora, a prefeitura também fica sabendo e pode liberar a equipe."
 5. Role até a linha do tempo: "Tudo fica registrado."
 
-Se travar: **R** e recomece. Se não voltar, abra o vídeo de reserva e narre por cima.
+Se o mapa real aparecer com erro, aperte **G** para trocar pelo esquemático. Se travar: **R** e recomece. Se não voltar, abra o vídeo de reserva e narre por cima.
 
 Tempos medidos no teste automático: atenção em 3 a 5 s, crítico cerca de 10 s depois, volta a normal cerca de 19 s depois do M.
 
