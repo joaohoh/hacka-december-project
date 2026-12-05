@@ -9,7 +9,8 @@ Material da apresentação de 5 minutos (05/12/2026, 05h00). Siga junto com [pla
 | [encosta-viva-pitch.pptx](encosta-viva-pitch.pptx) | Deck editável de 9 slides, com as falas nas **notas do apresentador** |
 | [encosta-viva-pitch.pdf](encosta-viva-pitch.pdf) | Reserva para projetar se o PowerPoint ou o Google Slides falharem (sem notas) |
 | [prints/](prints/) | Prints do painel em alta resolução (normal, atenção, pré-alerta, confirmado, melhora, linha do tempo, morador) |
-| [../../prototipo/index.html](../../prototipo/index.html) | O painel ao vivo |
+| [../../painel-react/dist/index.html](../../painel-react/dist/index.html) | O painel ao vivo (versão React, principal) |
+| [../../prototipo/index.html](../../prototipo/index.html) | Painel em HTML puro, reserva se o React der problema |
 
 **Para editar no Google Slides:** no Drive, Novo → Upload de arquivo → `encosta-viva-pitch.pptx` → abrir com Google Apresentações. As notas vêm junto. Fontes: Calibri.
 
@@ -32,13 +33,13 @@ A fala completa de cada slide está nas notas do apresentador do .pptx.
 
 ## Roteiro da demo (slide 6, 1 min 15 s)
 
-Antes de subir: painel aberto **numa só aba**, tela cheia (F11), já com **R** e depois **H** apertados. Troque entre slides e painel com Alt+Tab.
+Antes de subir: `painel-react/dist/index.html` aberto **numa só aba**, tela cheia (F11), já com **R** e depois **H** apertados. Troque entre slides e painel com Alt+Tab.
 
 1. "Este é o painel que o CCO veria. Cinco pontos em São Tomé de Paripe e no Curralinho, todos normais. Os dados são simulados."
 2. **P.** Em uns 5 s o ponto A fica amarelo: "A prefeitura soube na hora, sem ninguém ir medir."
 3. Em mais uns 10 s ele fica vermelho e abre o pré-alerta: "O sistema não dispara sirene sozinho. Quem decide é a Defesa Civil." Clique **Confirmar alerta** (ou Enter) e mostre os órgãos acionados.
 4. "A equipe trocou a lona." **M.** Em uns 15 s o ponto volta a normal e chega o aviso verde: "E quando melhora, a prefeitura também fica sabendo e pode liberar a equipe."
-5. Role até a linha do tempo: "Tudo fica registrado."
+5. Role até a linha do tempo: "Tudo fica registrado." Se sobrar tempo, abra a aba **Rede de sensores**: "Aqui a Codesal vê bateria, sinal e quem confirmou cada alerta."
 
 Se o mapa real aparecer com erro, aperte **G** para trocar pelo esquemático. Se travar: **R** e recomece. Se não voltar, abra o vídeo de reserva e narre por cima.
 
@@ -62,7 +63,7 @@ Tempos medidos no teste automático: atenção em 3 a 5 s, crítico cerca de 10 
 
 ## Instruções para as etapas da equipe
 
-**Etapa 3 · teste no notebook do palco (Daniel).** Copie a pasta `prototipo/` **inteira** (ela tem a subpasta `vendor/`). Dê duplo clique em `index.html`. Rode o roteiro da demo com Wi-Fi e de novo com o Wi-Fi desligado: o mapa deve virar esquemático em até 5 s. Ajuste o zoom do navegador (Ctrl + / Ctrl −) para o painel caber na tela do projetor. Pronto quando o roteiro roda inteiro nos dois casos.
+**Etapa 3 · teste no notebook do palco (Daniel).** Copie as pastas `painel-react/dist/` e `prototipo/` (inteira, com a subpasta `vendor/`). Dê duplo clique em `painel-react/dist/index.html`. Rode o roteiro da demo com Wi-Fi e de novo com o Wi-Fi desligado: o mapa deve virar esquemático em até 5 s. Ajuste o zoom do navegador (Ctrl + / Ctrl −) para o painel caber na tela do projetor. Pronto quando o roteiro roda inteiro nos dois casos.
 
 **Etapa 9 · vídeo de reserva (João).** No notebook do palco: abra o painel, aperte R e H, espere 5 s. Comece a gravar com Win+Alt+R (Xbox Game Bar; se não abrir, use o OBS ou a Ferramenta de Captura em modo vídeo, Win+Shift+R). Siga o roteiro da demo até a linha do tempo e pare com Win+Alt+R. O vídeo fica em Vídeos\Capturas. Assista uma vez e copie para o pendrive e para o Drive. Pronto quando o vídeo de cerca de 1 min 15 s abre nos dois lugares.
 

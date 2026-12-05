@@ -8,7 +8,8 @@ Projeto da equipe 17 no Smart City Hack UNIFACS (04 a 05/12/2026). Desafio: "Com
 
 | Arquivo | Para quê |
 |---|---|
-| [prototipo/index.html](prototipo/index.html) | **Protótipo do painel do CCO** (duplo clique para abrir; instruções em [prototipo/README.md](prototipo/README.md)) |
+| [painel-react/dist/index.html](painel-react/dist/index.html) | **Painel do CCO em React, versão principal da demo** (duplo clique; instruções em [painel-react/README.md](painel-react/README.md)) |
+| [prototipo/index.html](prototipo/index.html) | Protótipo do painel em HTML puro, reserva (duplo clique para abrir; instruções em [prototipo/README.md](prototipo/README.md)) |
 | [docs/plano-final.md](docs/plano-final.md) | **Plano final passo a passo até o pitch das 5h** (uma etapa por vez) |
 | [docs/pitch/encosta-viva-pitch.pptx](docs/pitch/encosta-viva-pitch.pptx) | **Deck do pitch** (9 slides, falas nas notas); reserva em PDF e roteiro, banca e instruções em [docs/pitch/](docs/pitch/roteiro-e-banca.md) |
 | [docs/encosta-viva-5min.pdf](docs/encosta-viva-5min.pdf) | A ideia em 5 minutos de leitura |
@@ -22,7 +23,8 @@ Projeto da equipe 17 no Smart City Hack UNIFACS (04 a 05/12/2026). Desafio: "Com
 .
 ├── README.md                     este índice
 ├── CLAUDE.md                     regras e escopo para as IAs
-├── prototipo/                    painel do CCO com dados sintéticos (index.html + README)
+├── painel-react/                 painel do CCO em React (abrir dist/index.html)
+├── prototipo/                    painel em HTML puro, reserva (index.html + README)
 └── docs/
     ├── ideia-maxima.md           versão oficial da solução
     ├── encosta-viva-5min.pdf     resumo para leitura rápida
