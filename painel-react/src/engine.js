@@ -3,7 +3,7 @@
    Núcleo: coletar → tratar → classificar → avisar (piora e melhora)
    Mesmo comportamento do protótipo em HTML puro (prototipo/index.html).
    ============================================================ */
-export const STORE = 'encostaViva.react.v1';
+export const STORE = 'encostaViva.react.v2';
 export const TICK_MS = 1500;                          // uma leitura a cada 1,5 s (acelerado para a demo)
 export const LIMITS = { atencao: 0.5, critico: 1.5 };  // mm/h, ilustrativos ("definidos pela Codesal")
 export const HYST = 3;                                 // leituras seguidas abaixo do limite para confirmar melhora
@@ -22,10 +22,10 @@ export const GATEWAYS = [
 
 const BASE_POINTS = [
   { id: 'STP-A', name: 'Ponto A · Rua da Encosta', area: 'São Tomé de Paripe', r: 'R4', lat: -12.8296, lng: -38.4712, vistoria: '02/12/2026', abrigo: 'Escola Municipal de São Tomé de Paripe', gw: 'GW-01', battery: 92, rssi: -88 },
-  { id: 'STP-B', name: 'Ponto B · Escadaria', area: 'São Tomé de Paripe', r: 'R3', lat: -12.8318, lng: -38.4690, vistoria: '02/12/2026', abrigo: 'Escola Municipal de São Tomé de Paripe', gw: 'GW-01', battery: 87, rssi: -95 },
-  { id: 'STP-C', name: 'Ponto C · Muro de arrimo', area: 'São Tomé de Paripe', r: 'R3', lat: -12.8275, lng: -38.4738, vistoria: '28/11/2026', abrigo: 'Escola Municipal de São Tomé de Paripe', gw: 'GW-01', battery: 64, rssi: -101 },
+  { id: 'STP-B', name: 'Ponto B · Escadaria', area: 'São Tomé de Paripe', r: 'R3', lat: -12.8405, lng: -38.4600, vistoria: '02/12/2026', abrigo: 'Escola Municipal de São Tomé de Paripe', gw: 'GW-01', battery: 87, rssi: -95 },
+  { id: 'STP-C', name: 'Ponto C · Muro de arrimo', area: 'São Tomé de Paripe', r: 'R3', lat: -12.8190, lng: -38.4830, vistoria: '28/11/2026', abrigo: 'Escola Municipal de São Tomé de Paripe', gw: 'GW-01', battery: 64, rssi: -101 },
   { id: 'CUR-D', name: 'Ponto D · Talude', area: 'Curralinho', r: 'R3', lat: -12.9772, lng: -38.4418, vistoria: '30/11/2026', abrigo: 'Centro comunitário do bairro', gw: 'GW-02', battery: 78, rssi: -92 },
-  { id: 'CUR-E', name: 'Ponto E · Crista', area: 'Curralinho', r: 'R2', lat: -12.9789, lng: -38.4397, vistoria: '25/11/2026', abrigo: 'Centro comunitário do bairro', gw: 'GW-02', battery: 81, rssi: -97 },
+  { id: 'CUR-E', name: 'Ponto E · Crista', area: 'Curralinho', r: 'R2', lat: -12.9870, lng: -38.4300, vistoria: '25/11/2026', abrigo: 'Centro comunitário do bairro', gw: 'GW-02', battery: 81, rssi: -97 },
 ];
 
 export const rainStage = mm => RAIN_STAGES.find(s => mm >= s.min);
@@ -132,7 +132,7 @@ export function createEngine() {
       const responseS = Math.max(1, Math.round((Date.now() - a.at) / 1000));
       p.confirmedAt = Date.now();
       S.audit.unshift({ id: p.id, name: p.name, action: 'Alerta confirmado', by: S.operator, at: Date.now(), responseS });
-      addEvent('acao', `Alerta CONFIRMADO por ${S.operator} · ${p.name} · ${p.area}`, `Acionados: Codesal, Guarda Civil, Transalvador, Samu, moradores (SMS 40199) · resposta em ${responseS} s`);
+      addEvent('acao', `Alerta CONFIRMADO por ${S.operator} · ${p.name} · ${p.area}`, `Acionados: Codesal, Guarda Civil, Transalvador, Samu · aviso à população fica com a prefeitura · resposta em ${responseS} s`);
       emit();
       return true;
     },
@@ -148,10 +148,6 @@ export function createEngine() {
       const p = find(id); p.vistoria = new Date().toLocaleDateString('pt-BR');
       addEvent('info', `Fiscal registrou vistoria em ${p.name} · ${p.area}`, 'App do fiscal (offline, sincronizado ao recuperar sinal)');
       emit();
-    },
-    citizenReport(what, area) {
-      addEvent('info', `Morador reportou ${what} · ${area}`, 'Canal público · encaminhado à Codesal para vistoria');
-      banner(`Obrigado! Seu aviso sobre ${what} foi enviado à Defesa Civil.`, 'ok'); emit();
     },
     setOperator(name) { S.operator = name || 'Operador de plantão · CCO'; emit(); },
     reset() { try { localStorage.removeItem(STORE); } catch (e) {} S = warm(freshState()); banner('Demonstração reiniciada', 'ok'); emit(); },

@@ -4,17 +4,15 @@ Versão em React do painel de demonstração. **Para usar no pitch, abra `dist/i
 
 Com internet, o mapa real de Salvador aparece (base escura da Esri). Sem internet, o painel troca sozinho para o mapa esquemático em até 5 segundos.
 
-## O que tem a mais que o protótipo em HTML ([../prototipo/](../prototipo/))
+## Como é a tela
 
-- **Aba "Rede de sensores":** tabela dos sensores com bateria, sinal LoRa, temperatura, abertura e estado; gateways (escola municipal e torre de sirene); leituras recebidas e no prazo.
-- **Registro de decisões do operador:** quem confirmou ou descartou cada pré-alerta, quando e em quantos segundos. O nome do operador é editável no painel de controle.
-- **Indicador "Resposta do operador"** no topo: tempo do pré-alerta à confirmação.
-- **Linha do tempo com filtros** (pioras, melhoras, ações, registros) e **exportação em CSV**.
-- **Situação por área** (São Tomé de Paripe e Curralinho), com o pior estado de cada uma.
-- **Gráfico com a leitura bruta** (tracejada) ao lado da compensada, para mostrar a compensação térmica.
-- **Saúde do sensor** no ponto selecionado: bateria, sinal, última leitura e última mudança.
+- **Mapa em tela cheia**, no estilo de um mapa de navegação. Cada ponto aparece com a cor do seu estado: verde (normal), âmbar (atenção) e vermelho pulsante (crítico). O rótulo do ponto aparece quando ele sai do normal.
+- **Clique num ponto** e abre a **barra lateral** com as informações técnicas: estado, abertura agora, gráfico com leitura bruta e compensada, temperatura, limites, bateria, sinal LoRa, gateway, última leitura, última vistoria e o histórico daquele ponto. **Esc** ou × fecha.
+- **À esquerda**, sobre o mapa: contagem de pontos por estado, situação de cada área e o painel de **avisos à prefeitura**, com filtros e exportação em CSV.
+- **No topo**: estágio oficial da chuva, tempo de resposta do operador e leituras recebidas. Uma faixa fina muda de cor com o pior estado.
+- **Aba "Rede de sensores"**: tabela dos sensores, gateways e o registro de decisões do operador (quem confirmou cada pré-alerta e em quantos segundos).
 
-O comportamento da demo é o mesmo: os mesmos limites, a mesma lógica de piora e melhora e a confirmação humana.
+**Não há tela do cidadão.** O software informa a prefeitura; avisar a população (sirene, SMS 40199) é atribuição da prefeitura e da Defesa Civil depois da confirmação no CCO.
 
 ## Teclas
 
@@ -26,6 +24,7 @@ O comportamento da demo é o mesmo: os mesmos limites, a mesma lógica de piora 
 | C | Chuva +40 mm (estágios de 80 e 150 mm) |
 | R | Reinicia a demonstração |
 | G | Troca entre mapa real e esquemático |
+| Esc | Fecha a barra lateral |
 | H | Esconde ou mostra o painel de controle |
 
 ## Para desenvolver

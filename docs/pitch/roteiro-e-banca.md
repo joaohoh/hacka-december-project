@@ -8,7 +8,7 @@ Material da apresentação de 5 minutos (05/12/2026, 05h00). Siga junto com [pla
 |---|---|
 | [encosta-viva-pitch.pptx](encosta-viva-pitch.pptx) | Deck editável de 9 slides, com as falas nas **notas do apresentador** |
 | [encosta-viva-pitch.pdf](encosta-viva-pitch.pdf) | Reserva para projetar se o PowerPoint ou o Google Slides falharem (sem notas) |
-| [prints/](prints/) | Prints do painel em alta resolução (normal, atenção, pré-alerta, confirmado, melhora, linha do tempo, morador) |
+| [prints/](prints/) | Prints do painel em alta resolução (normal, atenção, pré-alerta, confirmado, melhora, rede de sensores) |
 | [../../painel-react/dist/index.html](../../painel-react/dist/index.html) | O painel ao vivo (versão React, principal) |
 | [../../prototipo/index.html](../../prototipo/index.html) | Painel em HTML puro, reserva se o React der problema |
 
@@ -35,13 +35,13 @@ A fala completa de cada slide está nas notas do apresentador do .pptx.
 
 Antes de subir: `painel-react/dist/index.html` aberto **numa só aba**, tela cheia (F11), já com **R** e depois **H** apertados. Troque entre slides e painel com Alt+Tab.
 
-1. "Este é o painel que o CCO veria. Cinco pontos em São Tomé de Paripe e no Curralinho, todos normais. Os dados são simulados."
-2. **P.** Em uns 5 s o ponto A fica amarelo: "A prefeitura soube na hora, sem ninguém ir medir."
-3. Em mais uns 10 s ele fica vermelho e abre o pré-alerta: "O sistema não dispara sirene sozinho. Quem decide é a Defesa Civil." Clique **Confirmar alerta** (ou Enter) e mostre os órgãos acionados.
-4. "A equipe trocou a lona." **M.** Em uns 15 s o ponto volta a normal e chega o aviso verde: "E quando melhora, a prefeitura também fica sabendo e pode liberar a equipe."
-5. Role até a linha do tempo: "Tudo fica registrado." Se sobrar tempo, abra a aba **Rede de sensores**: "Aqui a Codesal vê bateria, sinal e quem confirmou cada alerta."
+1. "Este é o mapa que o CCO veria. Cinco pontos em São Tomé de Paripe e no Curralinho, todos verdes. Os dados são simulados."
+2. **P.** A barra lateral abre com os dados técnicos do ponto A, e em uns 5 s ele fica amarelo: "A prefeitura soube na hora, sem ninguém ir medir."
+3. Em mais uns 10 s ele fica vermelho e abre o pré-alerta: "O sistema não dispara nada sozinho. Quem decide é a prefeitura." Clique **Confirmar alerta** (ou Enter) e mostre os órgãos informados.
+4. "A equipe trocou a lona." **M.** Em uns 15 s o ponto volta a verde e chega o aviso de melhora: "E quando melhora, a prefeitura também fica sabendo e pode liberar a equipe."
+5. Mostre o painel de avisos à esquerda: "Tudo fica registrado." Se sobrar tempo, abra a aba **Rede de sensores**: "Aqui a Codesal vê bateria, sinal e quem confirmou cada alerta."
 
-Se o mapa real aparecer com erro, aperte **G** para trocar pelo esquemático. Se travar: **R** e recomece. Se não voltar, abra o vídeo de reserva e narre por cima.
+Clicar em qualquer ponto do mapa abre a barra lateral com os dados técnicos; **Esc** fecha. Se o mapa real aparecer com erro, aperte **G** para trocar pelo esquemático. Se travar: **R** e recomece. Se não voltar, abra o vídeo de reserva e narre por cima.
 
 Tempos medidos no teste automático: atenção em 3 a 5 s, crítico cerca de 10 s depois, volta a normal cerca de 19 s depois do M.
 
@@ -57,7 +57,8 @@ Tempos medidos no teste automático: atenção em 3 a 5 s, crítico cerca de 10 
 | Vocês preveem quando vai cair? | Não. Avisamos que mudou, para pior ou para melhor. Diagnóstico e previsão são próximos passos, usando o histórico que o sistema acumula. | João |
 | Como o sensor se comunica? | ESP32 com rádio LoRa homologado pela Anatel, para gateways em prédios municipais e torres de sirene da Codesal. Não depende de 4G na encosta. | Daniel |
 | Os dados da demo são reais? | Não, são sintéticos, para mostrar o fluxo. No piloto, a leitura real entra no mesmo formato e o painel não muda. | João |
-| E a privacidade do morador? | Os dados são de pontos na encosta, não de pessoas. A tela pública não mostra nota de rua nem de imóvel. | Adaime |
+| E a privacidade do morador? | Os dados são de pontos na encosta, não de pessoas. O painel é só da prefeitura; não há tela pública com nota de rua ou imóvel. | Adaime |
+| E o aviso aos moradores? | O software informa a prefeitura. Avisar a população (sirene, SMS 40199) continua sendo decisão e canal da prefeitura e da Defesa Civil, depois da confirmação no CCO. | João |
 | Quem paga e quem opera? | A prefeitura, no modelo B2G: implantação mais assinatura por ponto. Semit opera a plataforma no CCO; a Codesal define limites e usa o app do fiscal. | Adaime |
 | Por que São Tomé de Paripe? | O MP-BA recomendou em outubro retirar 50 famílias e pediu monitoramento diário nas chuvas, que é o trabalho manual que automatizamos. E fica perto do CCO. | Kawan |
 
