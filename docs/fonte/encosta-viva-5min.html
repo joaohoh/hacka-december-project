@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Encosta Viva — a ideia em 5 minutos</title>
+<style>
+  @page { size: A4; margin: 18mm 18mm 16mm 18mm; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #1f2a2e; }
+  h1 { font-size: 24pt; margin: 0 0 2pt; color: #0f5132; }
+  .sub { font-size: 12pt; color: #4a5a60; margin: 0 0 10pt; }
+  .meta { font-size: 9pt; color: #6b7b80; border-bottom: 2px solid #3fae49; padding-bottom: 6pt; margin-bottom: 12pt; }
+  h2 { font-size: 13.5pt; color: #0f5132; margin: 13pt 0 4pt; }
+  p { margin: 0 0 7pt; }
+  ul { margin: 0 0 7pt 0; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  .tese { background: #eef7ef; border-left: 4px solid #3fae49; padding: 8pt 10pt; font-size: 12pt; margin: 8pt 0 10pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 10pt; margin: 4pt 0 8pt; }
+  th, td { border: 1px solid #c9d3d6; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #f1f5f6; }
+  .fig { margin: 4pt 0 2pt; page-break-inside: avoid; }
+  .cap { font-size: 9pt; color: #6b7b80; text-align: center; margin-bottom: 8pt; }
+  .nota { font-size: 9pt; color: #6b7b80; }
+  .keep { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>Encosta Viva</h1>
+<p class="sub">O mensageiro das encostas de Salvador: mede o solo, trata o dado e avisa a prefeitura quando algo muda</p>
+<p class="meta">Smart City Hack UNIFACS · Equipe 17 · 05/12/2026 · Leitura de 5 minutos</p>
+
+<div class="tese"><b>Hoje a informação sobre o solo das encostas chega à prefeitura aos pedaços, à mão e muitas vezes tarde.</b><br>
+O Encosta Viva coleta essas medições automaticamente, trata os dados e avisa a Defesa Civil e o CCO sempre que uma encosta muda de estado, seja para pior ou para melhor.</div>
+
+<h2>O problema</h2>
+<p>Salvador é a capital com mais moradores em área de risco de deslizamento e enchente: cerca de 1,2 milhão de pessoas, segundo o Cemaden. Só na Operação Chuva 2026, a Defesa Civil (Codesal) fez 4.933 vistorias e registrou 289 deslizamentos.</p>
+<p>A cidade já mede muita coisa, com pluviômetros, estações de umidade do solo e vistorias técnicas. O problema é que <b>a informação não flui sozinha</b>:</p>
+<ul>
+  <li><b>O acompanhamento entre vistorias é manual.</b> O fiscal volta ao local, mede a trinca com régua e anota, e o dado vira relatório depois.</li>
+  <li><b>Os sinais ficam espalhados.</b> Estações, vistorias e chamados ao 199 estão em fontes separadas. Ninguém recebe um aviso único dizendo que aquela encosta mudou.</li>
+  <li><b>A melhora não é comunicada.</b> Quando uma obra termina, uma lona é trocada ou a chuva para, a área continua ocupando a atenção da equipe porque ninguém foi avisado de que estabilizou.</li>
+</ul>
+<p>Há urgência concreta. Em outubro de 2026 o Ministério Público recomendou retirar ao menos 50 famílias em São Tomé de Paripe e pediu monitoramento diário durante as chuvas, justamente o trabalho manual que queremos automatizar. E o novo Centro de Controle de Operações (CCO), coordenado pela Semit, abre em março. Se ele nascer sem dados das encostas, vai continuar vendo só chuva e câmera.</p>
+
+<h2>Como funciona: coletar, tratar, avisar</h2>
+
+<div class="fig">
+<svg viewBox="0 0 700 235" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Arial, sans-serif">
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fae49"/></marker></defs>
+  <g font-size="12">
+    <rect x="5" y="10" width="160" height="140" rx="10" fill="#eef7ef" stroke="#3fae49"/>
+    <text x="85" y="34" text-anchor="middle" font-weight="bold" font-size="13">1. Coletar</text>
+    <text x="85" y="58" text-anchor="middle">Sensores de trinca e</text>
+    <text x="85" y="74" text-anchor="middle">inclinação (ESP32 + LoRa)</text>
+    <text x="85" y="96" text-anchor="middle">Estações que já existem</text>
+    <text x="85" y="118" text-anchor="middle">App do fiscal e</text>
+    <text x="85" y="134" text-anchor="middle">botão do morador</text>
+
+    <rect x="183" y="10" width="160" height="140" rx="10" fill="#fff7e0" stroke="#e0a800"/>
+    <text x="263" y="34" text-anchor="middle" font-weight="bold" font-size="13">2. Tratar</text>
+    <text x="263" y="58" text-anchor="middle">Filtra ruído na borda</text>
+    <text x="263" y="80" text-anchor="middle">Associa ao ponto e</text>
+    <text x="263" y="96" text-anchor="middle">guarda o histórico</text>
+    <text x="263" y="118" text-anchor="middle">Calcula a variação</text>
+    <text x="263" y="134" text-anchor="middle">(mm, graus, %)</text>
+
+    <rect x="361" y="10" width="160" height="140" rx="10" fill="#f3eefb" stroke="#7a5bbf"/>
+    <text x="441" y="34" text-anchor="middle" font-weight="bold" font-size="13">3. Classificar</text>
+    <text x="441" y="58" text-anchor="middle">Normal, atenção</text>
+    <text x="441" y="74" text-anchor="middle">ou crítico</text>
+    <text x="441" y="102" text-anchor="middle">Limites definidos</text>
+    <text x="441" y="118" text-anchor="middle">pela Codesal</text>
+
+    <rect x="539" y="10" width="156" height="140" rx="10" fill="#e8f0fb" stroke="#2f6fbf"/>
+    <text x="617" y="34" text-anchor="middle" font-weight="bold" font-size="13">4. Avisar</text>
+    <text x="617" y="58" text-anchor="middle">Toda mudança de estado</text>
+    <text x="617" y="80" text-anchor="middle" fill="#b02a37" font-weight="bold">▲ piorou</text>
+    <text x="617" y="98" text-anchor="middle" fill="#1e7a34" font-weight="bold">▼ melhorou</text>
+    <text x="617" y="120" text-anchor="middle">Crítico: CCO confirma</text>
+    <text x="617" y="136" text-anchor="middle">em 1 clique</text>
+  </g>
+  <line x1="166" y1="80" x2="181" y2="80" stroke="#3fae49" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="344" y1="80" x2="359" y2="80" stroke="#3fae49" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="522" y1="80" x2="537" y2="80" stroke="#3fae49" stroke-width="2.5" marker-end="url(#a)"/>
+  <rect x="5" y="168" width="690" height="58" rx="8" fill="#f1f5f6" stroke="#c9d3d6"/>
+  <text x="350" y="190" text-anchor="middle" font-size="12">Cada aviso diz <tspan font-weight="bold">onde</tspan>, <tspan font-weight="bold">quando</tspan>, <tspan font-weight="bold">o que mudou</tspan> e <tspan font-weight="bold">para qual estado</tspan>.</text>
+  <text x="350" y="210" text-anchor="middle" font-size="11" fill="#4a5a60">Ex.: "Ponto A · São Tomé de Paripe · 10h02 · trinca +0,8 mm/h · normal → atenção"</text>
+</svg>
+</div>
+<p class="cap">Figura 1. O fluxo do Encosta Viva: o software leva a informação do solo até quem decide, sem trabalho manual.</p>
+
+<p><b>1. Coletar.</b> O sistema junta três fontes sem ninguém digitar nada. A primeira é um lote de 100 a 200 sensores baratos (placa ESP32 com rádio LoRa), instalados nas encostas que a Codesal indicar. Cada sensor fica preso numa trinca já existente e mede se ela abre ou fecha, milímetro a milímetro. A caixa é discreta, sem câmera e sem painel solar, e envia os dados pelas torres de sirene que a Codesal já tem. Quando a encosta estabiliza, o sensor vai para outra. A segunda fonte são as estações de chuva e umidade que a Codesal e o Cemaden já operam. A terceira são os registros do fiscal, num app que funciona sem internet, e do morador, num botão de "reportar".</p>
+<p><b>2. Tratar.</b> O próprio sensor só transmite quando algo muda, o que reduz o volume de dados. No servidor, o sistema remove ruído, associa cada leitura ao ponto certo, guarda o histórico e calcula quanto mudou em relação à referência.</p>
+<p><b>3. Classificar.</b> Cada ponto fica em <b>normal</b>, <b>atenção</b> ou <b>crítico</b>, conforme limites que a <b>Codesal define</b>. O software não inventa critério de risco: ele aplica o dela.</p>
+<p><b>4. Avisar.</b> Toda mudança de estado gera aviso no painel do CCO e da Codesal. Se o estado vira crítico, aparece um <b>pré-alerta</b> no plantão 24 horas, e um operador confirma em um clique, como manda a lei de Defesa Civil. Só então a mesma tela aciona Guarda Civil, Transalvador, Samu e o SMS para os moradores. E quando a encosta <b>melhora</b>, por exemplo de crítico para atenção e depois para normal, o sistema avisa também, com o histórico que comprova. Isso permite encerrar a ocorrência, liberar a equipe e tranquilizar quem mora ali.</p>
+<p>São duas telas para o mesmo dado. A do CCO mostra o mapa, a linha do tempo de mudanças e os gráficos. A do morador mostra o estágio de alerta, a última vistoria, o aviso de "situação estabilizada", o abrigo mais próximo e o botão de reportar, mas <b>nunca uma nota da rua</b>.</p>
+
+<h2>Por que é viável</h2>
+<ul>
+  <li><b>Usa o que já existe:</b> estações da Codesal e do Cemaden, torres de sirene e a rede do novo CCO.</li>
+  <li><b>Hardware já testado no Brasil:</b> a Prefeitura de Niterói e a UFF desenvolveram sensores abertos de baixo custo para a Defesa Civil local.</li>
+  <li><b>Referências no mundo:</b> em Blatten, na Suíça, o monitoramento contínuo permitiu retirar a população antes de a geleira soterrar o vilarejo, em maio de 2025. Na Índia, o Serviço Geológico Britânico monitora encostas com equipamento barato, solar e com telemetria celular.</li>
+  <li><b>Quem implementa:</b> Semit (plataforma e CCO), Codesal (limites e fiscais), Nupdecs, UFBA e IFBA, startups do Hub de Tecnologia do Subúrbio. Modelo B2G: implantação mais assinatura por ponto monitorado.</li>
+</ul>
+<table class="keep">
+  <tr><th>Custo estimado do piloto (estimativa da equipe)</th><th>R$</th></tr>
+  <tr><td>Plataforma, app do fiscal e integração ao CCO (6 meses)</td><td>100 mil a 200 mil</td></tr>
+  <tr><td>30 sensores de trinca e inclinação</td><td>9 mil a 27 mil</td></tr>
+  <tr><td>2 gateways LoRa nas torres de sirene</td><td>16 mil a 30 mil</td></tr>
+  <tr><td>Instalação e treinamento de fiscais e Nupdec</td><td>20 mil a 40 mil</td></tr>
+  <tr><th>Total</th><th>cerca de 145 mil a 297 mil</th></tr>
+</table>
+<p>Para comparar: uma única obra de contenção recente, em Castelo Branco, custou quase R$ 900 mil.</p>
+
+<h2>Piloto</h2>
+<p><b>São Tomé de Paripe</b>, no Subúrbio, que tem 8 pontos críticos mapeados, recomendação do Ministério Público e fica perto do CCO. O <b>Curralinho</b> entra como segunda área. O cronograma:</p>
+<ul>
+  <li>dez/2026 a jan/2027: escolha dos pontos e dos limites com a Codesal;</li>
+  <li>fev a mar/2027: instalação e treinamento;</li>
+  <li>abr a jun/2027: "modo sombra" na Operação Chuva, ao lado do processo atual e sem substituí-lo;</li>
+  <li>jul/2027: avaliação.</li>
+</ul>
+
+<h2>Impacto e escala</h2>
+<table class="keep">
+  <tr><th>Como vamos medir</th><th>Meta do piloto</th></tr>
+  <tr><td>Tempo entre a mudança no solo e a informação na tela da Codesal</td><td>de dias para minutos</td></tr>
+  <tr><td>Medições manuais de trinca nos pontos do piloto</td><td>80% a menos</td></tr>
+  <tr><td>Mudanças de estado (piora e melhora) notificadas</td><td>100%</td></tr>
+  <tr><td>Leituras recebidas no prazo</td><td>acima de 95%</td></tr>
+</table>
+<p>Novos pontos entram só com cadastro. Depois do piloto vêm as 14 áreas que já têm sirene, todas as áreas mapeadas e outras capitais com encostas ocupadas.</p>
+
+<h2>A demonstração</h2>
+<p>Em um minuto, no painel do CCO simulado:</p>
+<ul>
+  <li>os pontos aparecem em normal;</li>
+  <li>o sensor do ponto A registra a trinca abrindo, o estado vai para atenção e o aviso aparece;</li>
+  <li>a trinca continua abrindo, o estado vira crítico, chega o pré-alerta e o operador confirma, avisando Codesal, Guarda Civil, Transalvador, Samu e moradores;</li>
+  <li>a equipe troca a lona, as leituras estabilizam e chega o <b>aviso de melhora</b>: crítico, depois atenção, depois normal.</li>
+</ul>
+
+<h2>Próximos passos (fora do núcleo)</h2>
+<p>Com os dados já coletados, o Encosta Viva pode evoluir para <b>explicar a causa</b> (quanto a ocupação, a perda de vegetação ou a falta de esgoto pesam em cada área), <b>sugerir a solução</b> (saneamento, contenção, reflorestamento), ordenar a fila de vistorias por risco e prever o risco das próximas horas. Hoje, o compromisso é um só: <b>a prefeitura fica sabendo na hora quando uma encosta piora e quando melhora</b>.</p>
+
+<p class="nota">Fontes: Cemaden (população em risco), Bahia Notícias (balanço da Operação Chuva 2026; MP-BA em São Tomé de Paripe; obra em Castelo Branco), Portal Salvador FM e Política Livre (CCO), swissinfo (Blatten, 15/08/2025), British Geological Survey (PRIME), Prefeitura de Niterói e UFF (PDPA). Custos e metas são estimativas da equipe. Detalhes em docs/ideia-maxima.md.</p>
+
+</body>
+</html>
